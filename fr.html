@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rachid Hamdi · Journalisme numérique et réseaux sociaux, production audiovisuelle</title>
+<meta name="description" content="Les leçons de Rachid Hamdi pour les étudiants de l'ISJC (S1 · S3 · S5), à télécharger en PDF.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Rachid Hamdi · Journalisme numérique, réseaux sociaux et production audiovisuelle">
+<meta property="og:description" content="ISJC · Les leçons de chaque séance pour les classes S1, S3 et S5, à télécharger en PDF.">
+<meta property="og:url" content="https://isjc-hamdi.github.io/fr.html">
+<meta property="og:image" content="https://lh3.googleusercontent.com/d/1scJu5DTx_scdd1XxkVZPU4rc2qIMcuG2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;font:18px/1.6 system-ui,sans-serif;color:#0b3a8f;display:grid;place-items:center;min-height:100vh;text-align:center}</style>
+</head>
+<body>
+<p id="m">Chargement des leçons…</p>
+<script>
+/* La page complète est un fichier de Google Drive : on la met à jour dans Drive, sans toucher à GitHub. */
+fetch("https://drive.usercontent.google.com/download?id=17HH0IReebe0UaPzs0qbomQ-V-uIUJu4i&export=download",{cache:"no-store"})
+.then(r=>r.ok?r.text():Promise.reject(r.status))
+.then(h=>{document.open();document.write(h);document.close()})
+.catch(()=>{document.getElementById("m").textContent="La page n'a pas pu se charger. Réessayez dans un instant."});
+</script>
+</body>
+</html>
