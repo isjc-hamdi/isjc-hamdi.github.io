@@ -358,14 +358,14 @@ const PAGE_URL="https://isjc-hamdi.github.io/"; // version arabe ; la version fr
 /* ====== Google Drive : téléchargement direct et aperçu à partir de l'ID du fichier ====== */
 const dl=id=>"https://drive.google.com/uc?export=download&id="+id;
 const view=id=>"https://drive.google.com/file/d/"+id+"/view";
-/* ====== Dossiers Google Drive (partagés : « Toute personne disposant du lien – Lecteur ») ====== */
+/* ====== Dossiers Google Drive (partagés : « Toute personne disposant du lien, Lecteur ») ====== */
 const LINKS={
   "S1-num":"https://drive.google.com/drive/folders/1P05QY7NAnKcFU4wkDyeYpKTYbu85243D", // S1 · Journalisme numérique et réseaux sociaux
   "S3-num":"https://drive.google.com/drive/folders/1v90fIiMeOufmgQ-kmV2sHov2F04bOeTn", // S3 · Journalisme numérique et réseaux sociaux
   "AV-av":"https://drive.google.com/drive/folders/1W5Sa8ninNQyZmaCKACJ88GHJZxM6Wvvg",  // S3 + S5 · Production audiovisuelle (dossier commun)
   latest:dl("1oTOPNAsEv82wBdqk5yxMmfoVEgLBwmbW") // secours ; la leçon de la semaine vient de la feuille (colonne lecon_semaine)
 };
-/* ====== Liste des leçons : feuille Google Sheets « Leçons – aeromind.ma/cours » (nom de la feuille)
+/* ====== Liste des leçons : feuille Google Sheets « Leçons - aeromind.ma/cours » (nom de la feuille)
    https://docs.google.com/spreadsheets/d/1gdzlzgML77DDbSPam-xF-U_JkNdkxFlB6ENi23Oo1_g/edit
    Pour ajouter une séance : ajouter une ligne dans la feuille. Rien à redéposer sur le serveur.
    Colonnes : classe (S1, S3 ou AV) · seance (numéro) · titre_ar · titre_fr · presentation_pdf · cours_pdf
@@ -380,8 +380,10 @@ const FALLBACK=[
    programme_fr:"L'image : règle des tiers, valeurs de plans, angles et mouvements | La lumière naturelle et artificielle, l'éclairage en trois points | Objectifs, exposition, température de couleur et prise de son sur le terrain | Le montage, puis exercice : tourner et monter une courte scène de dialogue"},
   {classe:"S3",seance:"1",titre_ar:"الصحافة الرقمية · كيف تغيّرت صناعة الخبر في زمن المنصات؟",titre_fr:"Le journalisme numérique, comment l'info a changé à l'ère des plateformes",
    presentation_pdf:"16nxxyIHkuZiYaUA1iFm2XxBYtqwdFSqD",cours_pdf:"",taille_presentation:"448 Ko",lecon_semaine:"",programme_ar:"",programme_fr:"",date:"2026-11-11"},
-  {classe:"S1",seance:"1",titre_ar:"الصحافة الرقمية وشبكات التواصل الاجتماعي: من يختار لنا الخبر؟",titre_fr:"Journalisme numérique et réseaux sociaux : qui choisit l'info pour nous ?",presentation_pdf:"",cours_pdf:"1W40uGLBBWAdE8GIuA6CYCCURS_cWVg22",taille_presentation:"",lecon_semaine:"",date:"2026-10-19"},
-  {classe:"S1",seance:"8",titre_ar:"الفيديو القصير وصحافة الهاتف المحمول (MoJo)",titre_fr:"Vidéo courte et journalisme mobile (MoJo)",presentation_pdf:"1P25PMMEGlq2Oswe0GB9PcK342G4z-qpt",cours_pdf:"",taille_presentation:"592 Ko",lecon_semaine:"",date:"2026-12-16"}
+  {classe:"S1",seance:"6",titre_ar:"صحافة الهاتف المحمول (MoJo)",titre_fr:"Le journalisme mobile (MoJo)",presentation_pdf:"1tzOTL4aKmpf4j88_CVbRQw5DbhMFQoNg",cours_pdf:"1jKSmuXpohJrDv1XkBgb1czrBo2WofTFR",taille_presentation:"553 Ko",lecon_semaine:"",date:"2026-12-16"},
+  {classe:"S1",seance:"3",titre_ar:"الكتابة للويب: العنوان والفقرة الأولى والظهور في محركات البحث",titre_fr:"Écrire pour le web : le titre, le premier paragraphe et la visibilité dans les moteurs de recherche",presentation_pdf:"1qZvSCFFpnTQeXESPZdJQE025TrNHGhkL",cours_pdf:"1SVWkL7nIYkdm_XCVxuKQegGnHBZGp_N0",taille_presentation:"1,8 Mo",lecon_semaine:"",date:""},
+  {classe:"S1",seance:"2",titre_ar:"المنصات وخوارزمياتها",titre_fr:"Les plateformes et leurs algorithmes",presentation_pdf:"1OOmkyinsoX9pPq9B_IYX-pVFDYBfdRvA",cours_pdf:"1kVQ4uD2PT649XPxwnlNrAPWjmZ4b-2RM",taille_presentation:"289 Ko",lecon_semaine:"",date:"2026-10-26 | 2026-11-04"},
+  {classe:"S1",seance:"1",titre_ar:"مدخل: الصحافة في العصر الرقمي",titre_fr:"Introduction : le journalisme à l'ère numérique",presentation_pdf:"",cours_pdf:"10kSTmQ6LRfL-05mP2yRXe_ngmfHJ7rPs",taille_presentation:"",lecon_semaine:"",date:"2026-10-19"}
 ];
 /* Lien Drive complet (…/file/d/ID/view, …?id=ID) ou ID seul → ID */
 const idOf=s=>{s=String(s||"").trim();const m=s.match(/\/d\/([\w-]{20,})/)||s.match(/[?&]id=([\w-]{20,})/);return m?m[1]:(/^[\w-]{20,}$/.test(s)?s:"")};
@@ -393,10 +395,13 @@ const sizeAr=s=>String(s||"").replace(",",".").replace(/\s*Ko\b/i," ك.ب").repl
 const MAR=["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"],MFR=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 /* Colonne date : 2026-12-02, 02/12/2026 ou date Google Sheets */
 const dOf=v=>{v=String(v||"").trim();let m=v.match(/Date\((\d+),(\d+),(\d+)/);if(m)return[+m[1],+m[2],+m[3]];m=v.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return[+m[1],m[2]-1,+m[3]];m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return[+m[3],m[2]-1,+m[1]];return null};
+/* Plusieurs dates possibles (séparées par | ou ,) : une leçon sur deux séances */
+const dFmt=(v,M,and)=>{const ds=String(v||"").split(/\s*[|,،;]\s*/).map(dOf).filter(Boolean);if(!ds.length)return"";
+  const y=ds[ds.length-1][0],same=ds.every(d=>d[0]===y);return ds.map((d,i)=>d[2]+" "+M[d[1]]+(same&&i<ds.length-1?"":" "+d[0])).join(and)+" · "};
 /* type = atelier : pas de numéro de séance dans le titre (seance sert au tri), boutons « عرض تطبيقي » et « البطاقة التقنية » */
-const toLesson=r=>{const av=keyOf(r.classe)==="AV-av",at=/^(atelier|ورشة)$/i.test(String(r.type||"").trim()),ord=String(r.seance||"").trim(),n=at?"":ord,t=String(r.taille_presentation||"").trim(),d=dOf(r.date),dA=d?d[2]+" "+MAR[d[1]]+" "+d[0]+" · ":"",dF=d?d[2]+" "+MFR[d[1]]+" "+d[0]+" · ":"",co=idOf(r.cours_pdf)&&!idOf(r.presentation_pdf);
-  const pa=n?(av?"الورشة "+n+": ":"الحصة "+n+": "):"",pf=n?(av?"Atelier "+n+" : ":"Séance "+n+" : "):"";
-  return {key:keyOf(r.classe),n:parseFloat(ord)||0,av,at,num:n,tar:String(r.titre_ar||"").trim(),tfr:String(r.titre_fr||"").trim(),
+const toLesson=r=>{const av=keyOf(r.classe)==="AV-av",s1=keyOf(r.classe)==="S1-num",at=/^(atelier|ورشة)$/i.test(String(r.type||"").trim()),ord=String(r.seance||"").trim(),n=at?"":ord,t=String(r.taille_presentation||"").trim(),dA=dFmt(r.date,MAR," و"),dF=dFmt(r.date,MFR," et "),co=idOf(r.cours_pdf)&&!idOf(r.presentation_pdf);
+  const pa=n?(av?"الورشة "+n+": ":s1?"الدرس "+n+" · ":"الحصة "+n+": "):"",pf=n?(av?"Atelier "+n+" : ":s1?"Leçon "+n+" · ":"Séance "+n+" : "):"";
+  return {key:keyOf(r.classe),n:parseFloat(ord)||0,av,s1,at,num:n,tar:String(r.titre_ar||"").trim(),tfr:String(r.titre_fr||"").trim(),
     ar:esc(pa+(r.titre_ar||"")),fr:esc(pf+(r.titre_fr||r.titre_ar||"")),slides:idOf(r.presentation_pdf),cours:idOf(r.cours_pdf),week:yes(r.lecon_semaine),
     size:[dA+(t?"العرض PDF · "+esc(sizeAr(t)):co?"الدرس PDF":"PDF"),dF+(t?"Présentation PDF · "+esc(t):co?"Cours PDF":"PDF")],
     pAr:String(r.programme_ar||"").split("|").map(x=>x.trim()).filter(Boolean),pFr:String(r.programme_fr||"").split("|").map(x=>x.trim()).filter(Boolean)}};
@@ -408,12 +413,12 @@ const load=rows=>{LESSONS={"S1-num":[],"S3-num":[],"AV-av":[]};WEEK=null;
 const DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>';
 const classes=[
   {id:"S1",s:"S1",c:"#0b3a8f",t:"#fff",k:"#0b3a8f",ar:"السنة الأولى · الفصل الأول",fr:"1re année · Semestre 1",m:[
-    {key:"num",ar:"الصحافة الرقمية وشبكات التواصل الاجتماعي",fr:"Journalisme numérique et réseaux sociaux",t:[["الأربعاء من 13:00 إلى 14:30 · القاعة 1","Mercredi 13h00–14h30 · Salle 1"]]}]},
+    {key:"num",ar:"الصحافة الرقمية وشبكات التواصل الاجتماعي",fr:"Journalisme numérique et réseaux sociaux",t:[["الأربعاء من 13:00 إلى 14:30 · القاعة 1","Mercredi de 13h00 à 14h30 · Salle 1"]]}]},
   {id:"S3",s:"S3",c:"#f2a900",t:"#141b2d",k:"#8a5f00",ar:"السنة الثانية · الفصل الثالث",fr:"2e année · Semestre 3",m:[
-    {key:"num",ar:"الصحافة الرقمية وشبكات التواصل الاجتماعي",fr:"Journalisme numérique et réseaux sociaux",t:[["الأربعاء من 11:00 إلى 12:30 · استوديو الراديو","Mercredi 11h00–12h30 · Studio Radio"]]}]},
+    {key:"num",ar:"الصحافة الرقمية وشبكات التواصل الاجتماعي",fr:"Journalisme numérique et réseaux sociaux",t:[["الأربعاء من 11:00 إلى 12:30 · استوديو الراديو","Mercredi de 11h00 à 12h30 · Studio Radio"]]}]},
   {id:"AV",s:"S3 · S5",c:"#141b2d",t:"#fff",k:"#2e5bb0",ar:"السنة الثانية والثالثة · دروس مشتركة",fr:"2e et 3e années · leçons communes",m:[
     {key:"av",ar:"الإنتاج السمعي البصري (تصوير، مونتاج، صوت، إضاءة)",fr:"Production audiovisuelle (tournage, montage, son, éclairage)",
-     t:[["<bdi>S3</bdi> · الخميس من 09:00 إلى 11:00 · استوديو التلفزيون","S3 : jeudi 09h00–11h00 · Studio TV"],["<bdi>S5</bdi> · الخميس من 11:30 إلى 13:30 · استوديو التلفزيون","S5 : jeudi 11h30–13h30 · Studio TV"]]}]}
+     t:[["<bdi>S3</bdi> · الخميس من 09:00 إلى 11:00 · استوديو التلفزيون","S3 : jeudi de 09h00 à 11h00 · Studio TV"],["<bdi>S5</bdi> · الخميس من 11:30 إلى 13:30 · استوديو التلفزيون","S5 : jeudi de 11h30 à 13h30 · Studio TV"]]}]}
 ];
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const lbS=x=>x.at?`<span class="ar">عرض تطبيقي PDF</span><span class="fr">Présentation pratique PDF</span>`:`<span class="ar">العرض PDF</span><span class="fr">Présentation PDF</span>`;
@@ -439,7 +444,7 @@ document.getElementById("cards").innerHTML=classes.map(k=>`
 const L=document.querySelector(".latest"),w=WEEK;
 if(L&&w){
   const k=classes.find(c=>c.id+"-"+c.m[0].key===w.key),m=k.m[0];
-  const nAr=w.num?(w.av?"الورشة ":"الحصة ")+esc(w.num):"",nFr=w.num?(w.av?"Atelier ":"Séance ")+esc(w.num):"";
+  const nAr=w.num?(w.av?"الورشة ":w.s1?"الدرس ":"الحصة ")+esc(w.num):"",nFr=w.num?(w.av?"Atelier ":w.s1?"Leçon ":"Séance ")+esc(w.num):"";
   L.querySelector(".sheet.ar .tag").textContent=k.s+(nAr?" · "+nAr:"");
   L.querySelector(".sheet.fr .tag").textContent=k.s+(nFr?" · "+nFr:"");
   L.querySelector(".sheet.ar h4").textContent=w.tar;
