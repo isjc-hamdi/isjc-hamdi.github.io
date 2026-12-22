@@ -368,7 +368,7 @@ const LINKS={
    https://docs.google.com/spreadsheets/d/1gdzlzgML77DDbSPam-xF-U_JkNdkxFlB6ENi23Oo1_g/edit
    Pour ajouter une séance : ajouter une ligne dans la feuille. Rien à redéposer sur le serveur.
    Colonnes : classe (S1, S3 ou AV) · seance (numéro) · titre_ar · titre_fr · presentation_pdf · cours_pdf
-   (lien Drive complet ou ID ; vide = « bientôt ») · taille_presentation (ex. 3,9 Mo) · lecon_semaine (oui)
+   (lien Drive complet ou ID ; vide = « bientôt ») · taille_presentation (ex. 3,9 Mo) · lecon_semaine (oui) · type (atelier ou vide)
    · programme_ar / programme_fr (points séparés par | ) · date (2026-12-02). Uniquement des PDF pour les étudiants. ====== */
 const SHEET_ID="1gdzlzgML77DDbSPam-xF-U_JkNdkxFlB6ENi23Oo1_g";
 /* Copie de secours : utilisée si la feuille ne répond pas (même format que la feuille). */
@@ -392,9 +392,10 @@ const sizeAr=s=>String(s||"").replace(",",".").replace(/\s*Ko\b/i," ك.ب").repl
 const MAR=["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"],MFR=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 /* Colonne date : 2026-12-02, 02/12/2026 ou date Google Sheets */
 const dOf=v=>{v=String(v||"").trim();let m=v.match(/Date\((\d+),(\d+),(\d+)/);if(m)return[+m[1],+m[2],+m[3]];m=v.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return[+m[1],m[2]-1,+m[3]];m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return[+m[3],m[2]-1,+m[1]];return null};
-const toLesson=r=>{const av=keyOf(r.classe)==="AV-av",n=String(r.seance||"").trim(),t=String(r.taille_presentation||"").trim(),d=dOf(r.date),dA=d?d[2]+" "+MAR[d[1]]+" "+d[0]+" · ":"",dF=d?d[2]+" "+MFR[d[1]]+" "+d[0]+" · ":"",co=idOf(r.cours_pdf)&&!idOf(r.presentation_pdf);
+/* type = atelier : pas de numéro de séance dans le titre (seance sert au tri), boutons « عرض تطبيقي » et « البطاقة التقنية » */
+const toLesson=r=>{const av=keyOf(r.classe)==="AV-av",at=/^(atelier|ورشة)$/i.test(String(r.type||"").trim()),ord=String(r.seance||"").trim(),n=at?"":ord,t=String(r.taille_presentation||"").trim(),d=dOf(r.date),dA=d?d[2]+" "+MAR[d[1]]+" "+d[0]+" · ":"",dF=d?d[2]+" "+MFR[d[1]]+" "+d[0]+" · ":"",co=idOf(r.cours_pdf)&&!idOf(r.presentation_pdf);
   const pa=n?(av?"الورشة "+n+": ":"الحصة "+n+": "):"",pf=n?(av?"Atelier "+n+" : ":"Séance "+n+" : "):"";
-  return {key:keyOf(r.classe),n:parseFloat(n)||0,av,num:n,tar:String(r.titre_ar||"").trim(),tfr:String(r.titre_fr||"").trim(),
+  return {key:keyOf(r.classe),n:parseFloat(ord)||0,av,at,num:n,tar:String(r.titre_ar||"").trim(),tfr:String(r.titre_fr||"").trim(),
     ar:esc(pa+(r.titre_ar||"")),fr:esc(pf+(r.titre_fr||r.titre_ar||"")),slides:idOf(r.presentation_pdf),cours:idOf(r.cours_pdf),week:yes(r.lecon_semaine),
     size:[dA+(t?"العرض PDF · "+esc(sizeAr(t)):co?"الدرس PDF":"PDF"),dF+(t?"Présentation PDF · "+esc(t):co?"Cours PDF":"PDF")],
     pAr:String(r.programme_ar||"").split("|").map(x=>x.trim()).filter(Boolean),pFr:String(r.programme_fr||"").split("|").map(x=>x.trim()).filter(Boolean)}};
@@ -414,8 +415,10 @@ const classes=[
      t:[["<bdi>S3</bdi> · الخميس من 09:00 إلى 11:00 · استوديو التلفزيون","S3 : jeudi 09h00–11h00 · Studio TV"],["<bdi>S5</bdi> · الخميس من 11:30 إلى 13:30 · استوديو التلفزيون","S5 : jeudi 11h30–13h30 · Studio TV"]]}]}
 ];
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const lbS=x=>x.at?`<span class="ar">عرض تطبيقي PDF</span><span class="fr">Présentation pratique PDF</span>`:`<span class="ar">العرض PDF</span><span class="fr">Présentation PDF</span>`;
+const lbC=x=>x.at?`<span class="ar">البطاقة التقنية PDF</span><span class="fr">Fiche technique PDF</span>`:`<span class="ar">الدرس PDF</span><span class="fr">Cours PDF</span>`;
 const lesson=x=>`<li><span class="pdf">PDF</span><div><b><span class="ar">${x.ar}</span><span class="fr">${x.fr}</span></b><small><span class="ar">${x.size[0]}</span><span class="fr">${x.size[1]}</span></small>
-      <div class="acts">${x.slides?`<a class="main" href="${dl(x.slides)}" rel="noopener">${DL}<span class="ar">العرض PDF</span><span class="fr">Présentation PDF</span></a><a href="${view(x.slides)}" target="_blank" rel="noopener">${EYE}<span class="ar">معاينة</span><span class="fr">Aperçu</span></a>`:`<span class="off"><span class="ar">العرض PDF</span><span class="fr">Présentation PDF</span><em><span class="ar">قريبًا</span><span class="fr">bientôt</span></em></span>`}${x.cours?`<a class="main" href="${dl(x.cours)}" rel="noopener">${DL}<span class="ar">الدرس PDF</span><span class="fr">Cours PDF</span></a>`:`<span class="off"><span class="ar">الدرس PDF</span><span class="fr">Cours PDF</span><em><span class="ar">قريبًا</span><span class="fr">bientôt</span></em></span>`}</div></div></li>`;
+      <div class="acts">${x.slides?`<a class="main" href="${dl(x.slides)}" rel="noopener">${DL}${lbS(x)}</a><a href="${view(x.slides)}" target="_blank" rel="noopener">${EYE}<span class="ar">معاينة</span><span class="fr">Aperçu</span></a>`:`<span class="off">${lbS(x)}<em><span class="ar">قريبًا</span><span class="fr">bientôt</span></em></span>`}${x.cours?`<a class="main" href="${dl(x.cours)}" rel="noopener">${DL}${lbC(x)}</a>`:`<span class="off">${lbC(x)}<em><span class="ar">قريبًا</span><span class="fr">bientôt</span></em></span>`}</div></div></li>`;
 const mod=(k,m)=>{const key=k.id+"-"+m.key,h=LINKS[key]||"#",l=LESSONS[key]||[];return `
   <div class="mod">
     <h4><span class="ar">${m.ar}</span><span class="fr">${m.fr}</span></h4>${(m.t||[]).map(t=>`<p class="when"><span class="ar">${t[0]}</span><span class="fr">${t[1]}</span></p>`).join("")}
@@ -446,7 +449,7 @@ if(L&&w){
   const on=w.pAr.length||w.pFr.length;ol.hidden=!on;ps.forEach(p=>p.hidden=!on);
   if(on)ol.innerHTML=w.pAr.map((a,i)=>`<li><span class="ar">${esc(a)}</span><span class="fr">${esc(w.pFr[i]||a)}</span></li>`).join("");
   L.querySelector(".cta").innerHTML=(w.slides?`<a class="btn gold" href="${dl(w.slides)}" rel="noopener">${DL}<span class="ar">تحميل العرض PDF</span><span class="fr">Télécharger la présentation (PDF)</span></a>`:`<span class="btn" aria-disabled="true" style="opacity:.6;cursor:default"><span class="ar">العرض PDF: قريبًا</span><span class="fr">Présentation PDF : bientôt</span></span>`)
-   +(w.cours?`<a class="btn" href="${dl(w.cours)}" rel="noopener">${DL}<span class="ar">تحميل الدرس PDF</span><span class="fr">Télécharger le cours (PDF)</span></a>`:`<span class="btn" aria-disabled="true" style="opacity:.6;cursor:default"><span class="ar">الدرس PDF: قريبًا</span><span class="fr">Cours PDF : bientôt</span></span>`);
+   +(w.cours?`<a class="btn" href="${dl(w.cours)}" rel="noopener">${DL}${w.at?`<span class="ar">تحميل البطاقة التقنية PDF</span><span class="fr">Télécharger la fiche technique (PDF)</span>`:`<span class="ar">تحميل الدرس PDF</span><span class="fr">Télécharger le cours (PDF)</span>`}</a>`:`<span class="btn" aria-disabled="true" style="opacity:.6;cursor:default"><span class="ar">الدرس PDF: قريبًا</span><span class="fr">Cours PDF : bientôt</span></span>`);
 }
 document.querySelectorAll('[data-link]').forEach(a=>{if(LINKS[a.dataset.link])a.href=LINKS[a.dataset.link]});
 /* Liens courts : isjc-hamdi.github.io/#s1, #s3, #av */
