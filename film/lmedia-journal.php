@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LMEDIA, articles publiés dans le journal
  * Description: Un article accepté et publié par un professeur paraît tout de suite dans le journal : sa page (/articles/?n=…), sa carte sur les deux unes et la liste des articles. Le reste de l'espace de rédaction demeure privé.
- * Version: 1.5
+ * Version: 1.6
  *
  * À placer dans redaction/wp-content/mu-plugins/, à côté de lmedia-articles.php et de lmedia-cours.php, dont il reprend des fonctions.
  * La page publique est articles/index.php, à la racine du journal, avec modele-ar.html et modele-fr.html.
@@ -18,6 +18,7 @@ const LMJ_UNE       = 5;                   // nombre de petites cartes dans la c
 const LMJ_VIGNETTES = 3;                   // nombre de grandes vignettes sous « Vrai ou faux », et de vignettes sous « Vidéos »
 const LMJ_SOURCE    = '_lmedia_source';    // ajouté par la page des professeurs : podcast « prof » ou « externe », ou émission du « studio »
 const LMJ_MEILLEUR  = 'lmedia_meilleur';   // réglage : numéro de l'article mis en « meilleur travail »
+const LMJ_SENS      = 'lmedia_sens';       // réglage : sens de chaque vidéo YouTube, « v » (verticale) ou « h » (horizontale), par numéro de vidéo
 const LMJ_MOJO      = 6;                   // nombre de vidéos verticales dans la rangée MoJo
 
 /* Qui publie : chaque professeur, les articles qui lui ont été envoyés et ceux envoyés sans choix de professeur ; l'administrateur et ces comptes, tous les articles. */
@@ -56,6 +57,8 @@ function lmj_t( $cle, $l ) {
 		's_prof'     => array( 'بودكاست الأساتذة', 'Podcast des professeurs' ),
 		's_etudiant' => array( 'بودكاست الطلبة', 'Podcast des étudiants' ),
 		'a_source' => array( 'الاستماع من المصدر الأصلي', 'Écouter à la source' ),
+		'reseau'   => array( 'مشاهدة الفيديو على', 'Voir la vidéo sur' ),
+		'mojo'     => array( 'صحافة الموبايل (MoJo)', 'MoJo : tourné au téléphone' ),
 		'meilleur' => array( 'اختيار هيئة التحرير', 'Sélection de la rédaction' ),
 		'absent'   => array( 'هذا المقال غير متاح.', 'Cet article n’est pas disponible.' ),
 		'absent_t' => array( 'ربما سُحب من الجريدة، أو أن الرابط غير صحيح.', 'Il a peut-être été retiré du journal, ou le lien est incorrect.' ),
@@ -112,6 +115,7 @@ function lmj_publier( $p ) {
 	update_post_meta( $p->ID, LMJ_SIGNATURE, wp_slash( $s ) );
 	update_user_meta( $p->post_author, LMJ_SIGNATURE . '_' . lmj_langue( $p ), wp_slash( $s ) );
 	update_post_meta( $p->ID, LMJ_DATE, current_time( 'mysql' ) );
+	lmj_verticale( lma_lire( $p )['video'] ); // retient le sens de la vidéo dès la parution
 	return 'ok_publie';
 }
 function lmj_retirer( $p ) {
@@ -177,7 +181,8 @@ function lmj_style() {
 .lmj figure{margin:0;display:grid;gap:8px}.lmj figure img{width:100%;height:auto;border-radius:4px;display:block}.lmj figcaption{font-size:15px;line-height:1.7;color:#4A5468}
 .lmj .corps{font-size:20px;line-height:2;overflow-wrap:anywhere}.lmj .corps>*{margin:0 0 18px}.lmj .corps h2,.lmj .corps h3{font-size:21px;line-height:1.5;color:#0B3A8F;margin-top:26px}.lmj .corps li{margin-bottom:6px}
 .lmj .corps blockquote{border-inline-start:4px solid #F2A900;padding-inline-start:18px;color:#3A4660}.lmj .corps blockquote p{margin:0 0 8px}.lmj .corps a{text-decoration:underline}
-.lmj .film{aspect-ratio:16/9;width:100%;border:0;border-radius:4px;background:#141B2D}.lmj .film.debout{aspect-ratio:9/16;max-width:360px;margin-inline:auto;display:block}
+.lmj .film{aspect-ratio:16/9;width:100%;border:0;border-radius:4px;background:#141B2D}.lmj .film.debout{aspect-ratio:9/16;max-width:min(360px,45vh);min-width:min(240px,100%);margin-inline:auto;display:block}
+.lmj .film.insta{aspect-ratio:auto;height:664px;max-width:360px;margin-inline:auto;display:block;background:#fff}
 html[lang=ar] .lmj h1,html[lang=ar] .lmj h2,html[lang=ar] .lmj .genre b{font-family:"Noto Kufi Arabic",Tahoma,sans-serif}
 html[lang=fr] .lmj h1{font-family:"Source Serif 4",Georgia,serif;line-height:1.2}html[lang=fr] .lmj .corps{font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.75}
 </style>';
@@ -213,9 +218,19 @@ function lmj_figure( $id, $legende, $premiere = false ) {
 	$img = wp_get_attachment_image( $id, 'large', false, array( 'alt' => $legende, 'loading' => $premiere ? 'eager' : 'lazy' ) );
 	return $img ? '<figure>' . $img . ( $legende ? '<figcaption>' . esc_html( $legende ) . '</figcaption>' : '' ) . '</figure>' : '';
 }
+/* Numéro de la vidéo YouTube, vide pour un autre site. */
+function lmj_youtube( $url ) { return preg_match( '~^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|live/|embed/)|youtu\.be/)([\w-]{11})(?![\w-])~i', $url, $m ) ? $m[1] : ''; }
 function lmj_video( $url, $l ) {
-	if ( preg_match( '~^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|live/|embed/)|youtu\.be/)([\w-]{11})(?![\w-])~i', $url, $m ) ) {
-		return '<iframe class="film' . ( lmj_verticale( $url ) ? ' debout' : '' ) . '" src="https://www.youtube-nocookie.com/embed/' . $m[1] . '" title="' . esc_attr( lmj_t( 'video', $l ) ) . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+	$id = lmj_youtube( $url );
+	if ( $id ) {
+		return '<iframe class="film' . ( lmj_verticale( $url ) ? ' debout' : '' ) . '" src="https://www.youtube-nocookie.com/embed/' . $id . '" title="' . esc_attr( lmj_t( 'video', $l ) ) . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+	}
+	$reseau = lmj_facebook( $url ) ? 'Facebook' : ( lmj_instagram( $url ) ? 'Instagram' : '' );
+	if ( $reseau ) {
+		$v = lmj_verticale( $url );
+		$u = 'Facebook' === $reseau ? 'https://www.facebook.com/plugins/video.php?show_text=false&href=' . rawurlencode( $v ? 'https://www.facebook.com/reel/' . lmj_facebook( $url ) . '/' : 'https://www.facebook.com/watch/?v=' . lmj_facebook( $url ) ) : 'https://www.instagram.com/reel/' . lmj_instagram( $url ) . '/embed/';
+		return '<iframe class="film' . ( 'Instagram' === $reseau ? ' insta' : ( $v ? ' debout' : '' ) ) . '" src="' . esc_url( $u ) . '" title="' . esc_attr( lmj_t( 'video', $l ) ) . '" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
+			. '<p style="text-align: center; font-size: 16px;"><a target="_blank" rel="noopener noreferrer" href="' . esc_url( $url ) . '">' . esc_html( lmj_t( 'reseau', $l ) . ' ' . ( 'ar' === $l ? array( 'Facebook' => 'فيسبوك', 'Instagram' => 'إنستغرام' )[ $reseau ] : $reseau ) ) . '</a></p>';
 	}
 	if ( lmj_lecteur_son( $url ) ) {
 		return lmj_lecteur_son( $url );
@@ -305,7 +320,7 @@ function lmj_repartir( $tous ) {
 	}
 	/* La dernière émission du studio prend le grand lecteur ; sans émission, c'est la dernière vidéo des étudiants. */
 	foreach ( $tous as $p ) {
-		if ( ! $z['grand'] && lmj_studio( $p ) && lmj_integre( lma_lire( $p )['video'] ) && ( ! $choix || $choix->ID !== $p->ID ) ) {
+		if ( ! $z['grand'] && lmj_studio( $p ) && lmj_youtube( lma_lire( $p )['video'] ) && ! lmj_verticale( lma_lire( $p )['video'] ) && ( ! $choix || $choix->ID !== $p->ID ) ) {
 			$z['grand'][] = $p;
 		}
 	}
@@ -321,12 +336,12 @@ function lmj_repartir( $tous ) {
 			$ou = array( 'verif' );
 		} elseif ( $prof && lmj_est( $p, 'opinions' ) ) {
 			$ou = array( 'opinions' );
-		} elseif ( ! $prof && lmj_est( $p, 'portraits' ) && has_post_thumbnail( $p ) ) {
-			$ou = array( 'portraits' );
 		} elseif ( lmj_verticale( $video ) ) {
 			$ou = array( 'mojo' );
+		} elseif ( ! $prof && lmj_est( $p, 'portraits' ) && has_post_thumbnail( $p ) ) {
+			$ou = array( 'portraits' );
 		} else {
-			$ou = $video ? ( lmj_integre( $video ) ? array( 'grand', 'films' ) : array( 'films' ) ) : array();
+			$ou = $video ? ( lmj_youtube( $video ) ? array( 'grand', 'films' ) : array( 'films' ) ) : array();
 		}
 		foreach ( $ou as $o ) {
 			if ( count( $z[ $o ] ) < $max[ $o ] ) {
@@ -378,10 +393,10 @@ function lmj_etiquette( $p, $l ) {
 /* Le podcast le plus récent, avec son lecteur horizontal. */
 function lmj_podcast_grand( $p, $l ) {
 	$url = lma_lire( $p )['video'];
-	$id  = lmj_integre( $url );
+	$id  = lmj_youtube( $url );
 	$son = $id ? '' : lmj_lecteur_son( $url );
 	return '<div style="flex: 2 1 420px; min-width: 0; box-sizing: border-box; background: #FFFFFF; color: #141B2D; border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 12px;">'
-		. ( $id ? '<div style="aspect-ratio: 16 / 9; width: 100%; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/' . $id . '" title="' . esc_attr( $p->post_title ) . '" style="width: 100%; height: 100%; border: 0;" allow="clipboard-write; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>' : $son )
+		. ( $id ? '<div style="' . ( lmj_verticale( $url ) ? 'aspect-ratio: 9 / 16; width: 300px; max-width: 100%; margin-inline: auto' : 'aspect-ratio: 16 / 9; width: 100%' ) . '; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/' . $id . '" title="' . esc_attr( $p->post_title ) . '" style="width: 100%; height: 100%; border: 0;" allow="clipboard-write; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>' : $son )
 		. lmj_etiquette( $p, $l ) . '<a href="' . esc_url( lmj_adresse( $p ) ) . '" style="color: #141B2D;">' . lmj_nom( $p, $l, 'display: block; font-size: 22px' ) . '</a><span style="font-size: 15px; color: #4A5468;">' . lmj_par( $p, $l ) . '</span>'
 		. ( $id || $son ? '' : '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer" style="align-self: flex-start; background: #0B3A8F; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 4px; text-decoration: none;">' . esc_html( lmj_t( 'a_source', $l ) ) . '</a>' ) . '</div>';
 }
@@ -398,7 +413,7 @@ function lmj_podcast_ajouter() {
 	if ( ! $u || ! preg_match( '~^https?://[\w-]+(\.[\w-]+)+(/|$)~i', $v['lien'] ) ) {
 		return new WP_Error( 'e_podcast' );
 	}
-	if ( 'studio' === $v['source'] && ( ! lmj_integre( $u ) || lmj_verticale( $u ) ) ) {
+	if ( 'studio' === $v['source'] && ( ! lmj_youtube( $u ) || lmj_verticale( $u ) ) ) {
 		return new WP_Error( 'e_studio' );
 	}
 	if ( ! $v['titre'] || ! $v['auteur'] ) {
@@ -460,7 +475,7 @@ function lmj_meilleur( $p, $l ) {
 	$v     = lma_lire( $p );
 	$rub   = lmj_rubrique( array( 'rubrique' => lmj_rubrique_dans( $p, $l ) ) );
 	$img   = get_the_post_thumbnail_url( $p, 'large' );
-	$img   = ! $img && lmj_integre( $v['video'] ) ? 'https://i.ytimg.com/vi/' . lmj_integre( $v['video'] ) . '/hqdefault.jpg' : $img;
+	$img   = ! $img && lmj_youtube( $v['video'] ) ? 'https://i.ytimg.com/vi/' . lmj_youtube( $v['video'] ) . '/hqdefault.jpg' : $img;
 	$texte = lmj_extrait( $v['simple'] ? $v['texte'] : preg_replace( '~<!-- wp:embed .*?<!-- /wp:embed -->~s', '', $p->post_content ) );
 	return ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy" style="flex: 1 1 260px; min-width: 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 30%; border-radius: 4px; display: block;">' : '' )
 		. '<div style="flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px;"><span style="font-size: ' . ( $fr ? '12px; letter-spacing: 0.08em; text-transform: uppercase' : '14px' ) . '; font-weight: 700; color: #0B3A8F;">' . esc_html( lmj_t( 'meilleur', $l ) . ( $rub ? ' · ' . $rub : '' ) ) . '</span>'
@@ -480,7 +495,52 @@ function lmj_choisir_meilleur( $p, $oui ) {
 	}
 	return $oui ? 'ok_meilleur' : 'ok_meilleur_non';
 }
-function lmj_verticale( $video ) { return (bool) preg_match( '~^https?://(?:www\.|m\.)?youtube\.com/shorts/~i', $video ); }
+/* Vidéo verticale ? L'étudiant n'a rien à préciser : le lien suffit pour TikTok, Instagram et les « reels » de Facebook ; pour YouTube, quelle que soit la forme du lien, on demande le format à YouTube, une fois par vidéo. Le professeur peut corriger. */
+function lmj_verticale( $video ) {
+	static $demandes = 0;
+	$sens = get_option( LMJ_SENS, array() );
+	$cle  = lmj_cle_video( $video );
+	if ( $cle && isset( $sens[ $cle ] ) ) {
+		return 'v' === $sens[ $cle ];
+	}
+	if ( preg_match( '~^https?://(?:(?:[\w-]+\.)?tiktok\.com|(?:www\.)?instagram\.com|(?:www\.|m\.|web\.)?facebook\.com/(?:reel|share/r))/~i', $video ) ) {
+		return true;
+	}
+	$id = lmj_youtube( $video );
+	if ( ! $id ) {
+		return false;
+	}
+	$shorts = (bool) preg_match( '~youtube\.com/shorts/~i', $video );
+	if ( ! $shorts && $demandes < 3 && ! get_transient( 'lmj_sens_' . $id ) ) {
+		++$demandes;
+		$x = wp_remote_get( 'https://www.youtube.com/oembed?format=json&url=' . rawurlencode( 'https://www.youtube.com/shorts/' . $id ), array( 'timeout' => 3 ) );
+		$x = 200 === wp_remote_retrieve_response_code( $x ) ? json_decode( wp_remote_retrieve_body( $x ), true ) : null;
+		if ( ! empty( $x['width'] ) && ! empty( $x['height'] ) ) {
+			lmj_noter_sens( $id, $x['height'] > $x['width'] );
+			return $x['height'] > $x['width'];
+		}
+		set_transient( 'lmj_sens_' . $id, 1, HOUR_IN_SECONDS ); // YouTube n'a pas répondu : nouvel essai dans une heure
+	}
+	return $shorts;
+}
+/* Lecteurs officiels de Facebook et d'Instagram : la publication doit être publique. Les liens de partage raccourcis (facebook.com/share, fb.watch) ne donnent pas le numéro de la vidéo : simple lien. */
+function lmj_facebook( $url ) { return preg_match( '~^https?://(?:www\.|m\.|web\.)?facebook\.com/(?:reel/|watch/?\?(?:[^#]*&)?v=|video\.php\?(?:[^#]*&)?v=|[\w.-]+/videos/(?:[^/?#]+/)?)(\d{6,})~i', $url, $m ) ? $m[1] : ''; }
+function lmj_instagram( $url ) { return preg_match( '~^https?://(?:www\.)?instagram\.com/(?:[\w.]+/)?(?:reels?|p|tv)/([\w-]{8,})~i', $url, $m ) ? $m[1] : ''; }
+function lmj_cle_video( $url ) {
+	return lmj_youtube( $url ) ? lmj_youtube( $url ) : ( lmj_facebook( $url ) ? 'fb:' . lmj_facebook( $url ) : ( lmj_instagram( $url ) ? 'ig:' . lmj_instagram( $url ) : '' ) );
+}
+function lmj_noter_sens( $id, $verticale ) {
+	update_option( LMJ_SENS, array( $id => $verticale ? 'v' : 'h' ) + get_option( LMJ_SENS, array() ), false );
+}
+/* Le professeur corrige le sens d'une vidéo YouTube, par exemple une vidéo verticale de plus de trois minutes. */
+function lmj_choisir_sens( $p, $verticale ) {
+	$id = lmj_cle_video( lma_lire( $p )['video'] );
+	if ( ! $id || ! lmj_peut_publier( $p ) ) {
+		return new WP_Error( 'e_statut' );
+	}
+	lmj_noter_sens( $id, $verticale );
+	return 'ok_sens';
+}
 /* Une vignette par rubrique, en partant de l'article le plus récent qui a une photo ; dessous, l'article suivant de la même rubrique.
    S'il y a moins de trois rubriques, les articles les plus récents complètent. */
 function lmj_choisir( $tous ) {
@@ -526,8 +586,6 @@ function lmj_vignette( $bloc, $l ) {
 		. '<span style="font-size: ' . ( $fr ? '13px' : '15px' ) . '; color: #4A5468;">' . esc_html( lmj_t( 'par', $l ) ) . '<bdi>' . esc_html( lmj_signature( $p ) ) . '</bdi>' . ( $annee ? ( $fr ? ', ' : '، ' ) . esc_html( $annee ) : '' ) . '</span>'
 		. ( isset( $bloc[1] ) ? lmj_titre( $bloc[1], $l, 'font-size: ' . ( $fr ? '16px' : '17px' ) . '; line-height: 1.5; color: #3A4660; border-top: 1px solid #DDE3EE; padding-top: 10px' ) : '' ) . '</div>';
 }
-/* Numéro de la vidéo YouTube, vide pour un autre site. */
-function lmj_integre( $video ) { return preg_match( '~youtube-nocookie\.com/embed/([\w-]{11})"~', lmj_video( $video, 'fr' ), $m ) ? $m[1] : ''; }
 /* Grand lecteur de la section « Vidéos », avec le titre, le début du texte et le lien de l'article. */
 function lmj_lecteur( $p, $l ) {
 	$v     = lma_lire( $p );
@@ -537,7 +595,7 @@ function lmj_lecteur( $p, $l ) {
 	$rub   = lmj_rubrique( array( 'rubrique' => lmj_rubrique_dans( $p, $l ) ) );
 	$texte = lmj_extrait( $v['simple'] ? $v['texte'] : preg_replace( '~<!-- wp:embed .*?<!-- /wp:embed -->~s', '', $p->post_content ) );
 	$sens  = 'lang="' . $la . '" dir="' . ( 'ar' === $la ? 'rtl' : 'ltr' ) . '" style="text-align: ' . ( $fr ? 'left' : 'right' ) . '; overflow-wrap: anywhere; ';
-	return '<div style="flex: 999 1 560px; min-width: 0;"><div style="aspect-ratio: 16 / 9; width: 100%; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/' . lmj_integre( $v['video'] ) . '?enablejsapi=1&amp;mute=1&amp;playsinline=1" title="' . esc_attr( $p->post_title ) . '" style="width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div></div>'
+	return '<div style="flex: 999 1 560px; min-width: 0;"><div style="aspect-ratio: 16 / 9; width: 100%; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/' . lmj_youtube( $v['video'] ) . '?enablejsapi=1&amp;mute=1&amp;playsinline=1" title="' . esc_attr( $p->post_title ) . '" style="width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div></div>'
 		. '<div style="flex: 1 1 300px; min-width: 0; align-self: flex-start; display: flex; flex-direction: column; gap: 12px; border-top: 3px solid #F2A900; padding-top: 12px; color: #141B2D;">'
 		. '<span style="font-size: ' . ( $fr ? '12px; letter-spacing: 0.06em; text-transform: uppercase' : '14px' ) . '; font-weight: 700; color: #0B3A8F;">' . esc_html( lmj_studio( $p ) ? lmj_t( 's_studio', $l ) : lmj_t( 'derniere', $l ) . ( $rub ? ' · ' . $rub : '' ) ) . '</span>'
 		. '<span ' . $sens . ( 'fr' === $la ? "font-family: 'Source Serif 4', Georgia, serif; line-height: 1.25; " : 'line-height: 1.5; ' ) . 'font-size: 26px; font-weight: 700;">' . esc_html( '' === $p->post_title ? lma_t( 'sans_titre', $l ) : $p->post_title ) . '</span>'
@@ -550,11 +608,11 @@ function lmj_lecteur( $p, $l ) {
 function lmj_image_video( $p, $video, $v ) {
 	$style = 'position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-position: center 30%; object-fit: ';
 	$x     = wp_get_attachment_image_src( (int) get_post_thumbnail_id( $p ), 'large' );
-	if ( $x ) {
+	$id    = lmj_youtube( $video );
+	if ( $x && ! ( $v && $id && $x[1] > $x[2] ) ) {
 		$img = '<img src="' . esc_url( $x[0] ) . '" alt="" loading="lazy" style="' . $style;
 		return ! $v && $x[2] > $x[1] ? $img . 'cover; filter: blur(18px) brightness(.7); transform: scale(1.15);">' . $img . 'contain;">' : $img . 'cover;">';
 	}
-	$id = lmj_integre( $video );
 	if ( $id ) {
 		/* YouTube répond par une petite image grise (120 px) quand la grande n'existe pas. */
 		$u = 'https://i.ytimg.com/vi/' . $id . '/';
@@ -633,8 +691,9 @@ function lmj_pages_a_la_main() {
 	);
 }
 /* Grande vignette d'une page de rubrique ; une photo en hauteur est montrée entière, et sans photo, le logo du journal. */
-function lmj_grande_carte( $l, $la, $url, $img, $genre, $titre, $signature, $annee ) {
-	return '<a class="lm-home-st" href="' . esc_url( $url ) . '"><img' . ( $img ? '' : ' class="logo"' ) . ' src="' . esc_url( $img ? $img : lmc_accueil() . 'logo.png' ) . '" alt="" loading="lazy" onload="if(this.naturalHeight>this.naturalWidth)this.classList.add(\'debout\')">'
+function lmj_grande_carte( $l, $la, $url, $img, $genre, $titre, $signature, $annee, $film = false ) {
+	return '<a class="lm-home-st" href="' . esc_url( $url ) . '"><span class="img"><img' . ( $img ? '' : ' class="logo"' ) . ' src="' . esc_url( $img ? $img : lmc_accueil() . 'logo.png' ) . '" alt="" loading="lazy" onload="if(this.naturalWidth<200)this.src=this.src.replace(\'maxresdefault\',\'mqdefault\');if(this.naturalHeight>this.naturalWidth)this.classList.add(\'debout\')">'
+		. ( $film ? '<svg width="64" height="64" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="27" fill="#0B3A8F" fill-opacity=".85"/><path d="M21 16l18 11-18 11z" fill="#fff"/></svg>' : '' ) . '</span>'
 		. '<span class="txt"><span class="gen">' . esc_html( $genre ) . '</span><span class="tit" lang="' . $la . '" dir="' . ( 'ar' === $la ? 'rtl' : 'ltr' ) . '">' . esc_html( $titre ) . '</span>'
 		. '<span class="par">' . esc_html( lmj_t( 'par', $l ) ) . '<bdi>' . esc_html( $signature ) . '</bdi>' . ( $annee ? ( 'fr' === $l ? ', ' : '، ' ) . esc_html( $annee ) : '' ) . '</span></span></a>';
 }
@@ -644,11 +703,11 @@ function lmj_grille( $cartes ) {
 	return '<style>
 .lmj.liste{max-width:1160px}.lmj .grille{display:grid;gap:36px 28px;grid-template-columns:repeat(' . ( in_array( $n, array( 1, 2, 3, 5 ), true ) ? 2 : 3 ) . ',minmax(0,1fr));margin-top:20px}
 .lmj .grille a{display:flex;flex-direction:column;gap:14px;min-width:0;color:#141B2D;text-decoration:none;border-top:3px solid #0B3A8F;padding-top:14px}.lmj .grille a:hover .tit{color:#0B3A8F}
-.lmj .grille img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:center 30%;background:#DCE3F0;border-radius:4px}.lmj .grille img.debout{object-fit:contain}.lmj .grille img.logo{object-fit:contain;object-position:center;padding:12%;box-sizing:border-box;background:#F4F6FB}
+.lmj .grille .img{position:relative;display:block}.lmj .grille svg{position:absolute;inset:0;margin:auto}.lmj .grille img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:center 30%;background:#DCE3F0;border-radius:4px}.lmj .grille img.debout{object-fit:contain}.lmj .grille img.logo{object-fit:contain;object-position:center;padding:12%;box-sizing:border-box;background:#F4F6FB}
 .lmj .grille .txt{display:flex;flex-direction:column;gap:8px;min-width:0}.lmj .grille .gen{font-size:15px;font-weight:700;color:#0B3A8F}.lmj .grille .par{font-size:15px;color:#4A5468}
 .lmj .grille .tit{font-size:22px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}.lmj .grille .tit[lang=fr]{font-family:"Source Serif 4",Georgia,serif;line-height:1.25}
 html[lang=fr] .lmj .grille .tit{text-align:left}html[lang=fr] .lmj .grille .gen{font-size:13px;letter-spacing:.06em;text-transform:uppercase}html[lang=fr] .lmj .grille .par{font-size:14px}
-@media(min-width:760px){.lmj .grille.tete a:first-child{grid-column:1/-1;flex-direction:row;gap:28px;align-items:center;padding-top:20px}.lmj .grille.tete a:first-child img{flex:0 0 60%;width:60%}.lmj .grille.tete a:first-child .tit{font-size:30px}}
+@media(min-width:760px){.lmj .grille.tete a:first-child{grid-column:1/-1;flex-direction:row;gap:28px;align-items:center;padding-top:20px}.lmj .grille.tete a:first-child .img{flex:0 0 60%}.lmj .grille.tete a:first-child .tit{font-size:30px}}
 @media(max-width:759px){.lmj .grille{grid-template-columns:minmax(0,1fr)}}
 </style><div class="grille' . ( 2 === $n ? '' : ' tete' ) . '">' . implode( '', $cartes ) . '</div>';
 }
@@ -657,7 +716,19 @@ function lmj_carte_a_la_main( $x, $l ) {
 	$i     = 'fr' === $l ? 1 : 0;
 	$annee = $n ? array( 'السنة الأولى', '1re année' )[ $i ] : '';
 	$genre = implode( ' · ', array_filter( array( lmj_rubriques()[ strtok( $rubs, ' ' ) ][ $i ], $annee ? lmj_t( 'etudiant', $l ) : '', $la !== $l ? lmj_t( 'en_' . $la, $l ) : '' ) ) );
-	return lmj_grande_carte( $l, $la, lmc_accueil() . $page, lmc_accueil() . $photo, $genre, $titre, $signature, $annee );
+	return lmj_grande_carte( $l, $la, lmc_accueil() . $page, lmc_accueil() . $photo, $genre, $titre, $signature, $annee, 0 === strpos( $page, 'film-' ) );
+}
+/* Photo de l'article ou, à défaut, image de sa vidéo YouTube. */
+function lmj_infos_liste( $p, $l ) {
+	$x     = lmj_infos( $p, $l, 'large' );
+	$video = lma_lire( $p )['video'];
+	$id    = lmj_youtube( $video );
+	$x[2]  = $x[2] ? $x[2] : ( $id ? "https://i.ytimg.com/vi/$id/maxresdefault.jpg" : '' );
+	$x[]   = $video && ! lmj_lecteur_son( $video ) && ! lmj_est( $p, 'podcasts' );
+	return $x;
+}
+function lmj_rangee_verticale( $films, $l ) {
+	return $films ? '<h2 style="margin: 44px 0 0; padding-top: 14px; border-top: 3px solid #F2A900; font-size: 22px; line-height: 1.5; color: #0B3A8F;">' . esc_html( lmj_t( 'mojo', $l ) ) . '</h2><div class="debouts" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 44%), 1fr)); gap: 24px 20px; margin-top: 16px;">' . implode( '', array_map( function ( $p ) use ( $l ) { return lmj_vignette_video( $p, $l ); }, $films ) ) . '</div>' : '';
 }
 function lmj_adresse_liste( $l, $r = '' ) {
 	$q = array_filter( array( 'r' => $r, 'l' => 'fr' === $l ? 'fr' : '' ) );
@@ -667,10 +738,16 @@ function lmj_adresse_liste( $l, $r = '' ) {
 function lmj_page_liste( $l, $r = '' ) {
 	$cartes = array();
 	$prises = array();
+	$films  = array();
 	foreach ( lmj_articles( 200 ) as $p ) {
 		$prises[] = lmj_a_la_main( $p );
-		if ( ! $r || lmj_est( $p, $r ) ) {
-			$cartes[] = array( substr( get_post_meta( $p->ID, LMJ_DATE, true ), 0, 10 ), lmj_grande_carte( $l, ...lmj_infos( $p, $l, 'large' ) ) );
+		if ( $r && ! lmj_est( $p, $r ) ) {
+			continue;
+		}
+		if ( lmj_verticale( lma_lire( $p )['video'] ) ) {
+			$films[] = $p;
+		} else {
+			$cartes[] = array( substr( get_post_meta( $p->ID, LMJ_DATE, true ), 0, 10 ), lmj_grande_carte( $l, ...lmj_infos_liste( $p, $l ) ) );
 		}
 	}
 	foreach ( lmj_pages_a_la_main() as $x ) {
@@ -684,14 +761,14 @@ function lmj_page_liste( $l, $r = '' ) {
 	if ( $r ) {
 		$h .= '<nav class="fil"><a href="' . esc_url( lmc_accueil() . ( 'ar' === $l ? 'ar.html' : 'index.html' ) ) . '">' . esc_html( lmj_t( 'accueil', $l ) ) . '</a> ' . ( 'ar' === $l ? '‹' : '›' ) . ' ' . esc_html( $titre ) . '</nav>';
 	}
-	$h .= '<h1>' . esc_html( $titre ) . '</h1>' . ( $cartes ? lmj_grille( array_column( $cartes, 1 ) ) : '' );
-	if ( ! $cartes ) {
+	$h .= '<h1>' . esc_html( $titre ) . '</h1>' . ( $cartes ? lmj_grille( array_column( $cartes, 1 ) ) : '' ) . lmj_rangee_verticale( $films, $l );
+	if ( ! $cartes && ! $films ) {
 		$h .= '<p style="font-size: 18px;">' . esc_html( lmj_t( $r ? 'vide' : 'aucun', $l ) ) . '</p>';
 	}
 	if ( $r ) {
 		$lien = '<a style="display: inline-block; padding: 12px 0; font-size: 16px; font-weight: 700;" href="';
 		$h   .= '<div style="display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 12px;">' . $lien . esc_url( lmj_adresse_liste( $l ) ) . '">' . esc_html( lmj_t( 'tous', $l ) ) . '</a>'
-			. ( $cartes ? '' : $lien . esc_url( lmc_accueil() . 'ecrire/' . ( 'fr' === $l ? '?l=fr' : '' ) ) . '">' . esc_html( lmj_t( 'proposer', $l ) ) . '</a>' ) . '</div>';
+			. ( $cartes || $films ? '' : $lien . esc_url( lmc_accueil() . 'ecrire/' . ( 'fr' === $l ? '?l=fr' : '' ) ) . '">' . esc_html( lmj_t( 'proposer', $l ) ) . '</a>' ) . '</div>';
 	}
 	header( 'Cache-Control: public, max-age=60' );
 	lmj_modele( $l, lmj_tete( $l, $titre, '', lmj_adresse_liste( $l, $r ) ), $h . '</main>', lmj_adresse_liste( 'fr' === $l ? 'ar' : 'fr', $r ) );
@@ -717,6 +794,11 @@ function lmj_encadre( $p, $t, $action, $erreur ) {
 	}
 	if ( ! lmj_peut_publier( $p ) || lmj_a_la_main( $p ) ) {
 		return;
+	}
+	$video = lma_lire( $p )['video'];
+	if ( lmj_cle_video( $video ) ) {
+		$v = lmj_verticale( $video );
+		echo $debut . '<small>' . $t( $v ? 's_est_v' : 's_est_h' ) . '</small><button class="btn" style="width:100%" name="decision" value="' . ( $v ? 'sens_h' : 'sens_v' ) . '">' . $t( $v ? 's_en_h' : 's_en_v' ) . '</button></form>';
 	}
 	if ( $url && lmj_responsable() ) {
 		$la_une = lmj_choisi() && lmj_choisi()->ID === $p->ID;
