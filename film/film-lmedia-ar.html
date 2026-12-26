@@ -15,7 +15,19 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
   <!-- الشريط العلوي -->
   <div class="navy" style="background: #0B3A8F; color: #FFFFFF; font-size: 14px; font-family: 'Noto Kufi Arabic', sans-serif;">
     <div style="max-width: 1600px; margin: 0 auto; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;">
-      <span>الخميس 26 نونبر 2026 · الدار البيضاء</span>
+      <span id="lm-date">الخميس 26 نونبر 2026 · الدار البيضاء</span><script>
+(function(){
+  // Date du jour, heure de Casablanca
+  var ar=document.documentElement.lang==="ar"||/ar\.html$/.test(location.pathname);
+  try{
+    var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",year:"numeric",month:"numeric",day:"numeric",weekday:"short"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+    var j=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),m=p.month-1,d=document.getElementById("lm-date");
+    var J=ar?["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]:["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+    var M=ar?["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"]:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+    if(d&&j>=0&&M[m])d.textContent=J[j]+" "+(+p.day)+(!ar&&+p.day===1?"er":"")+" "+M[m]+" "+p.year+(ar?" · الدار البيضاء":" · Casablanca");
+  }catch(e){}
+})();
+</script>
       <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
         <a href="#">الوسيط الرقمي للمعهد العالي للصحافة والتواصل</a>
         <span aria-hidden="true" style="opacity: 0.5;">|</span>
@@ -80,13 +92,13 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
           <button type="button" aria-label="نسخ الرابط" title="نسخ الرابط" style="width: 40px; height: 40px; border: 1px solid #C9D2E3; border-radius: 20px; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;" onclick="var b=this;var u='https://lmedia.isjc-press.ma/film-lmedia-ar.html';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.title='تم نسخ الرابط';b.style.background='#FFF6DD';}).catch(function(){prompt('نسخ الرابط',u);});"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B3A8F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>
         </div></div>
       <div style="font-size: 20px; line-height: 2; display: flex; flex-direction: column; gap: 18px;">
-        <p style="margin: 0;">في أقل من دقيقتين، يحكي هذا الفيلم قصة جريدة «لميديا»: من أين جاءت، ومن يكتبها، وكيف يصل مقال الطالب إلى القارئ. وهو موجه إلى الطلبة والأساتذة، وإلى كل من يريد أن يعرف ما ينتجه المعهد العالي للصحافة والاتصال بالدار البيضاء.</p>
+        <p style="margin: 0;">في نحو دقيقتين، يحكي هذا الفيلم قصة جريدة «لميديا»: من أين جاءت، ومن يكتبها، وكيف يصل مقال الطالب إلى القارئ. وهو موجه إلى الطلبة والأساتذة، وإلى كل من يريد أن يعرف ما ينتجه المعهد العالي للصحافة والاتصال بالدار البيضاء.</p>
 <h2 class="h" style="margin: 8px 0 0; font-size: 21px; line-height: 1.4;">من 1998 إلى اليوم</h2>
 <p style="margin: 0;">يبدأ الفيلم من البداية. ففي سنة 1998، أسس الراحل الدكتور محمد طلال المعهد العالي للصحافة والاتصال بالدار البيضاء. واليوم يواصل ابنه أحمد طلال المسيرة، مديرا للمعهد ولموقع Le7tv. ومع الدكتور حسن حبيبي، المدير البيداغوجي ورئيس تحرير «لميديا»، تُفتح صفحة جديدة يكتبها الطلبة بأنفسهم.</p>
 <h2 class="h" style="margin: 8px 0 0; font-size: 21px; line-height: 1.4;">لماذا «لميديا»؟</h2>
 <p style="margin: 0;">الجواب في افتتاحية الدكتور حسن حبيبي، حيث يكتب:</p>
 <blockquote style="margin: 0; border-inline-start: 5px solid #F2A900; padding: 4px 22px; display: flex; flex-direction: column; gap: 6px;"><span class="h" style="font-size: 22px; font-weight: 700; line-height: 1.8; color: #0B3A8F;">«للكلمة المنشورة حياة تبدأ لحظة وصولها إلى القارئ»</span><span style="font-size: 16px; color: #4A5468;">الدكتور حسن حبيبي، من <a href="editorial-ar.html">افتتاحية «لميديا»</a></span></blockquote>
-<p style="margin: 0;">فالصحافة تُعلَّم في الميدان وبالنشر. وحين يوقّع الطالب مقاله باسمه أمام القراء، يصبح التحقق من المعلومة وذكر المصدر مسؤولية حقيقية، لا مجرد تمرين داخل القسم.</p>
+<p style="margin: 0;">فالصحافة تُتعلَّم في الميدان وبالنشر. وحين يوقّع الطالب مقاله باسمه أمام القراء، يصبح التحقق من المعلومة وذكر المصدر مسؤولية حقيقية، لا مجرد تمرين داخل القسم.</p>
 <h2 class="h" style="margin: 8px 0 0; font-size: 21px; line-height: 1.4;">ثلاث خطوات من الفكرة إلى النشر</h2>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px;"><li style="display: flex; gap: 14px; align-items: flex-start;"><span style="flex: none; width: 38px; height: 38px; background: #F2A900; color: #0B3A8F; border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 800 19px Inter, sans-serif;">1</span><span><strong>يكتب الطالب</strong> مقاله بالعربية أو بالفرنسية في صفحة بسيطة، ويضيف صوره، ثم يرسله إلى أستاذه.</span></li><li style="display: flex; gap: 14px; align-items: flex-start;"><span style="flex: none; width: 38px; height: 38px; background: #F2A900; color: #0B3A8F; border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 800 19px Inter, sans-serif;">2</span><span><strong>يراجع الأستاذ</strong> المقال، ويكتب ملاحظاته، ويطلب التصحيح عند الحاجة.</span></li><li style="display: flex; gap: 14px; align-items: flex-start;"><span style="flex: none; width: 38px; height: 38px; background: #F2A900; color: #0B3A8F; border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 800 19px Inter, sans-serif;">3</span><span><strong>يُنشر المقال</strong> في الجريدة مباشرة بعد قبوله، باسم صاحبه.</span></li></ol>
 <p style="margin: 0;">وللأستاذ أيضا فضاء خاص، فيه بطاقته وأقسامه ودروسه التي يحمّلها الطلبة، مع أرقام تبين الدروس الأكثر تنزيلا والمقالات الأكثر قراءة. أما أركان الجريدة، من السياسة والمجتمع إلى الثقافة والرياضة، فهي أركان هيئة تحرير حقيقية.</p>
