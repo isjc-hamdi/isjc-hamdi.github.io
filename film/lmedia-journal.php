@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LMEDIA, articles publiés dans le journal
  * Description: Un article accepté et publié par un professeur paraît tout de suite dans le journal : sa page (/articles/?n=…), sa carte sur les deux unes et la liste des articles. Le reste de l'espace de rédaction demeure privé.
- * Version: 1.4
+ * Version: 1.5
  *
  * À placer dans redaction/wp-content/mu-plugins/, à côté de lmedia-articles.php et de lmedia-cours.php, dont il reprend des fonctions.
  * La page publique est articles/index.php, à la racine du journal, avec modele-ar.html et modele-fr.html.
@@ -578,13 +578,14 @@ function lmj_vignette_video( $p, $l ) {
 		. '<span style="font-size: ' . ( $fr ? '13px' : '15px' ) . '; color: #4A5468;">' . esc_html( lmj_t( 'par', $l ) ) . '<bdi>' . esc_html( lmj_signature( $p ) ) . '</bdi>' . ( $annee ? ( $fr ? ', ' : '، ' ) . esc_html( $annee ) : '' ) . '</span></a>';
 }
 /* Carte d'un article, comme celles de la une. */
-function lmj_carte( $p, $l ) {
+function lmj_carte( $p, $l ) { return lmj_carte_html( $l, ...lmj_infos( $p, $l, 'medium' ) ); }
+/* Ce que montre une carte : langue du texte, adresse, photo, genre, titre, signature, année. */
+function lmj_infos( $p, $l, $taille ) {
 	$la    = lmj_langue( $p );
 	$annee = lmj_annee( $p->post_author, $l );
 	$rub   = lmj_rubrique_dans( $p, $l );
 	$genre = implode( ' · ', array_filter( array( lmj_rubrique( array( 'rubrique' => $rub ) ), $annee ? lmj_t( 'etudiant', $l ) : '', $la !== $l ? lmj_t( 'en_' . $la, $l ) : '' ) ) );
-	$img   = get_the_post_thumbnail_url( $p, 'medium' );
-	return lmj_carte_html( $l, $la, lmj_adresse( $p ), $img, $genre, '' === $p->post_title ? lma_t( 'sans_titre', $l ) : $p->post_title, lmj_signature( $p ), $annee );
+	return array( $la, lmj_adresse( $p ), get_the_post_thumbnail_url( $p, $taille ), $genre, '' === $p->post_title ? lma_t( 'sans_titre', $l ) : $p->post_title, lmj_signature( $p ), $annee );
 }
 function lmj_carte_html( $l, $la, $url, $img, $genre, $titre, $signature, $annee ) {
 	$fr = 'fr' === $l;
@@ -631,12 +632,32 @@ function lmj_pages_a_la_main() {
 		array( 'zemmama-aya-ar.html', '2026-11-26', 'campus', 'ar fr', 'ar', 'من صقيع ألاسكا إلى دفء الكتب.. هند زمامة تتقاسم تجربة «دينالي» مع طلبة الصحافة', 'آية الغازي', 1, 'photos/zemmama-salle.jpg' ),
 	);
 }
+/* Grande vignette d'une page de rubrique ; une photo en hauteur est montrée entière, et sans photo, le logo du journal. */
+function lmj_grande_carte( $l, $la, $url, $img, $genre, $titre, $signature, $annee ) {
+	return '<a class="lm-home-st" href="' . esc_url( $url ) . '"><img' . ( $img ? '' : ' class="logo"' ) . ' src="' . esc_url( $img ? $img : lmc_accueil() . 'logo.png' ) . '" alt="" loading="lazy" onload="if(this.naturalHeight>this.naturalWidth)this.classList.add(\'debout\')">'
+		. '<span class="txt"><span class="gen">' . esc_html( $genre ) . '</span><span class="tit" lang="' . $la . '" dir="' . ( 'ar' === $la ? 'rtl' : 'ltr' ) . '">' . esc_html( $titre ) . '</span>'
+		. '<span class="par">' . esc_html( lmj_t( 'par', $l ) ) . '<bdi>' . esc_html( $signature ) . '</bdi>' . ( $annee ? ( 'fr' === $l ? ', ' : '، ' ) . esc_html( $annee ) : '' ) . '</span></span></a>';
+}
+/* Un article : une vignette large. Deux : côte à côte. Au-delà : le dernier paru en large, les autres dessous. Sur téléphone, une vignette par ligne. */
+function lmj_grille( $cartes ) {
+	$n = count( $cartes );
+	return '<style>
+.lmj.liste{max-width:1160px}.lmj .grille{display:grid;gap:36px 28px;grid-template-columns:repeat(' . ( in_array( $n, array( 1, 2, 3, 5 ), true ) ? 2 : 3 ) . ',minmax(0,1fr));margin-top:20px}
+.lmj .grille a{display:flex;flex-direction:column;gap:14px;min-width:0;color:#141B2D;text-decoration:none;border-top:3px solid #0B3A8F;padding-top:14px}.lmj .grille a:hover .tit{color:#0B3A8F}
+.lmj .grille img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:center 30%;background:#DCE3F0;border-radius:4px}.lmj .grille img.debout{object-fit:contain}.lmj .grille img.logo{object-fit:contain;object-position:center;padding:12%;box-sizing:border-box;background:#F4F6FB}
+.lmj .grille .txt{display:flex;flex-direction:column;gap:8px;min-width:0}.lmj .grille .gen{font-size:15px;font-weight:700;color:#0B3A8F}.lmj .grille .par{font-size:15px;color:#4A5468}
+.lmj .grille .tit{font-size:22px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}.lmj .grille .tit[lang=fr]{font-family:"Source Serif 4",Georgia,serif;line-height:1.25}
+html[lang=fr] .lmj .grille .tit{text-align:left}html[lang=fr] .lmj .grille .gen{font-size:13px;letter-spacing:.06em;text-transform:uppercase}html[lang=fr] .lmj .grille .par{font-size:14px}
+@media(min-width:760px){.lmj .grille.tete a:first-child{grid-column:1/-1;flex-direction:row;gap:28px;align-items:center;padding-top:20px}.lmj .grille.tete a:first-child img{flex:0 0 60%;width:60%}.lmj .grille.tete a:first-child .tit{font-size:30px}}
+@media(max-width:759px){.lmj .grille{grid-template-columns:minmax(0,1fr)}}
+</style><div class="grille' . ( 2 === $n ? '' : ' tete' ) . '">' . implode( '', $cartes ) . '</div>';
+}
 function lmj_carte_a_la_main( $x, $l ) {
 	list( $page, , $rubs, , $la, $titre, $signature, $n, $photo ) = $x;
 	$i     = 'fr' === $l ? 1 : 0;
 	$annee = $n ? array( 'السنة الأولى', '1re année' )[ $i ] : '';
 	$genre = implode( ' · ', array_filter( array( lmj_rubriques()[ strtok( $rubs, ' ' ) ][ $i ], $annee ? lmj_t( 'etudiant', $l ) : '', $la !== $l ? lmj_t( 'en_' . $la, $l ) : '' ) ) );
-	return lmj_carte_html( $l, $la, lmc_accueil() . $page, lmc_accueil() . $photo, $genre, $titre, $signature, $annee );
+	return lmj_grande_carte( $l, $la, lmc_accueil() . $page, lmc_accueil() . $photo, $genre, $titre, $signature, $annee );
 }
 function lmj_adresse_liste( $l, $r = '' ) {
 	$q = array_filter( array( 'r' => $r, 'l' => 'fr' === $l ? 'fr' : '' ) );
@@ -649,7 +670,7 @@ function lmj_page_liste( $l, $r = '' ) {
 	foreach ( lmj_articles( 200 ) as $p ) {
 		$prises[] = lmj_a_la_main( $p );
 		if ( ! $r || lmj_est( $p, $r ) ) {
-			$cartes[] = array( substr( get_post_meta( $p->ID, LMJ_DATE, true ), 0, 10 ), lmj_carte( $p, $l ) );
+			$cartes[] = array( substr( get_post_meta( $p->ID, LMJ_DATE, true ), 0, 10 ), lmj_grande_carte( $l, ...lmj_infos( $p, $l, 'large' ) ) );
 		}
 	}
 	foreach ( lmj_pages_a_la_main() as $x ) {
@@ -659,11 +680,11 @@ function lmj_page_liste( $l, $r = '' ) {
 	}
 	usort( $cartes, function ( $a, $b ) { return strcmp( $b[0], $a[0] ); } );
 	$titre = $r ? lmj_rubriques()[ $r ][ 'fr' === $l ? 1 : 0 ] : lmj_t( 'tous', $l );
-	$h     = '<main class="lmj">';
+	$h     = '<main class="lmj liste">';
 	if ( $r ) {
 		$h .= '<nav class="fil"><a href="' . esc_url( lmc_accueil() . ( 'ar' === $l ? 'ar.html' : 'index.html' ) ) . '">' . esc_html( lmj_t( 'accueil', $l ) ) . '</a> ' . ( 'ar' === $l ? '‹' : '›' ) . ' ' . esc_html( $titre ) . '</nav>';
 	}
-	$h .= '<h1>' . esc_html( $titre ) . '</h1>' . implode( '', array_column( $cartes, 1 ) );
+	$h .= '<h1>' . esc_html( $titre ) . '</h1>' . ( $cartes ? lmj_grille( array_column( $cartes, 1 ) ) : '' );
 	if ( ! $cartes ) {
 		$h .= '<p style="font-size: 18px;">' . esc_html( lmj_t( $r ? 'vide' : 'aucun', $l ) ) . '</p>';
 	}
