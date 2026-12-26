@@ -2,7 +2,7 @@
 /**
  * Plugin Name: LMEDIA, articles publiés dans le journal
  * Description: Un article accepté et publié par un professeur paraît tout de suite dans le journal : sa page (/articles/?n=…), sa carte sur les deux unes et la liste des articles. Le reste de l'espace de rédaction demeure privé.
- * Version: 1.2
+ * Version: 1.3
  *
  * À placer dans redaction/wp-content/mu-plugins/, à côté de lmedia-articles.php et de lmedia-cours.php, dont il reprend des fonctions.
  * La page publique est articles/index.php, à la racine du journal, avec modele-ar.html et modele-fr.html.
@@ -16,7 +16,8 @@ const LMJ_SIGNATURE = '_lmedia_signature'; // signature de l'article ; gardée a
 const LMJ_PAGE      = '_lmedia_page';      // article déjà mis en page à la main : nom de sa page, par exemple mohammed-dsm-ar.html
 const LMJ_UNE       = 5;                   // nombre de petites cartes dans la colonne de la une
 const LMJ_VIGNETTES = 3;                   // nombre de grandes vignettes sous « Vrai ou faux », et de vignettes sous « Vidéos »
-const LMJ_VIDEOS    = false;               // true : les vidéos ont leur place sous « Vidéos » (demande la nouvelle une complète)
+const LMJ_SOURCE    = '_lmedia_source';    // ajouté par la page des professeurs : podcast « prof » ou « externe », ou émission du « studio »
+const LMJ_MEILLEUR  = 'lmedia_meilleur';   // réglage : numéro de l'article mis en « meilleur travail »
 const LMJ_MOJO      = 6;                   // nombre de vidéos verticales dans la rangée MoJo
 
 /* Qui publie : chaque professeur, les articles qui lui ont été envoyés et ceux envoyés sans choix de professeur ; l'administrateur et ces comptes, tous les articles. */
@@ -48,6 +49,12 @@ function lmj_t( $cle, $l ) {
 		'derniere' => array( 'آخر فيديو للطلبة', 'Dernière vidéo des étudiants' ),
 		'lire'     => array( 'اقرأ المقال ←', 'Lire l’article →' ),
 		'le7tv'    => array( 'قناة Le7tv على يوتيوب', 'La chaîne Le7tv sur YouTube' ),
+		's_externe'  => array( 'بودكاست خارجي', 'Podcast externe' ),
+		's_studio'   => array( 'برامج الاستوديو', 'Émission du studio' ),
+		's_prof'     => array( 'بودكاست الأساتذة', 'Podcast des professeurs' ),
+		's_etudiant' => array( 'بودكاست الطلبة', 'Podcast des étudiants' ),
+		'a_source' => array( 'الاستماع من المصدر الأصلي', 'Écouter à la source' ),
+		'meilleur' => array( 'اختيار هيئة التحرير', 'Sélection de la rédaction' ),
 		'absent'   => array( 'هذا المقال غير متاح.', 'Cet article n’est pas disponible.' ),
 		'absent_t' => array( 'ربما سُحب من الجريدة، أو أن الرابط غير صحيح.', 'Il a peut-être été retiré du journal, ou le lien est incorrect.' ),
 	);
@@ -208,6 +215,9 @@ function lmj_video( $url, $l ) {
 	if ( preg_match( '~^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|live/|embed/)|youtu\.be/)([\w-]{11})(?![\w-])~i', $url, $m ) ) {
 		return '<iframe class="film' . ( lmj_verticale( $url ) ? ' debout' : '' ) . '" src="https://www.youtube-nocookie.com/embed/' . $m[1] . '" title="' . esc_attr( lmj_t( 'video', $l ) ) . '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
 	}
+	if ( lmj_lecteur_son( $url ) ) {
+		return lmj_lecteur_son( $url );
+	}
 	return '<p><a target="_blank" rel="noopener noreferrer" href="' . esc_url( $url ) . '">' . esc_html( lmj_t( 'video', $l ) ) . '</a></p>';
 }
 function lmj_rubrique( $v ) {
@@ -231,6 +241,8 @@ function lmj_page_article( $p ) {
 		}
 	}
 	$corps .= $v['video'] ? lmj_video( $v['video'], $l ) : '';
+	$pod    = lmj_est( $p, 'podcasts' ) || lmj_studio( $p );
+	$corps .= $pod && $v['video'] ? '<p><a target="_blank" rel="noopener noreferrer" href="' . esc_url( $v['video'] ) . '">' . esc_html( lmj_t( 'a_source', $l ) ) . '</a></p>' : '';
 	$titre  = '' === $p->post_title ? lma_t( 'sans_titre', $l ) : $p->post_title;
 	$ph     = $une ? $une : ( $v['photos'] ? $v['photos'][0]['id'] : 0 );
 	$image  = $ph ? wp_get_attachment_image_src( $ph, 'large' ) : array();
@@ -240,7 +252,7 @@ function lmj_page_article( $p ) {
 	$tr    = function_exists( 'pll_get_post' ) ? get_post( (int) pll_get_post( $p->ID, $o ) ) : null;
 	$autre = $tr && $tr->ID !== $p->ID && lmj_adresse( $tr ) ? lmj_adresse( $tr ) : lmc_accueil() . ( 'ar' === $o ? 'ar.html' : 'index.html' );
 	$h     = '<main class="lmj"><article><nav class="fil"><a href="' . esc_url( lmc_accueil() . ( 'ar' === $l ? 'ar.html' : 'index.html' ) ) . '">' . esc_html( lmj_t( 'accueil', $l ) ) . '</a> ' . ( 'ar' === $l ? '‹' : '›' ) . ' <a href="' . esc_url( lmj_base() . ( 'fr' === $l ? '?l=fr' : '' ) ) . '">' . esc_html( lmj_t( 'tous', $l ) ) . '</a></nav>';
-	$genre = ( $rub ? '<b>' . esc_html( $rub ) . '</b>' : '' ) . ( $annee ? '<span>' . esc_html( lmj_t( 'etudiant', $l ) . ' · ' . $annee ) . '</span>' : '' );
+	$genre = ( $rub ? '<b>' . esc_html( $rub ) . '</b>' : '' ) . ( $pod ? '<span>' . esc_html( lmj_t( 's_' . lmj_source( $p ), $l ) ) . '</span>' : ( $annee ? '<span>' . esc_html( lmj_t( 'etudiant', $l ) . ' · ' . $annee ) . '</span>' : '' ) );
 	$h    .= $genre ? '<div class="genre">' . $genre . '</div>' : '';
 	$h    .= '<h1>' . esc_html( $titre ) . '</h1><div class="qui"><div>' . esc_html( lmj_t( 'par', $l ) ) . '<strong><bdi>' . esc_html( lmj_signature( $p ) ) . '</bdi></strong><br><span>' . esc_html( lmj_t( 'publie', $l ) . ' ' . $jour ) . '</span></div>' . lmj_partage( $url, $titre, $l ) . '</div>';
 	$h    .= $une ? lmj_figure( $une, (string) wp_get_attachment_caption( $une ), true ) : '';
@@ -257,32 +269,17 @@ function lmj_rubrique_dans( $p, $l ) {
 function lmj_lien_tous( $l ) {
 	return '<a href="' . esc_url( lmj_base() . ( 'fr' === $l ? '?l=fr' : '' ) ) . '" style="display: block; padding: 12px 0; border-bottom: 1px solid #DDE3EE; font-size: 15px; font-weight: 700;">' . esc_html( lmj_t( 'tous', $l ) ) . '</a>';
 }
-/* Les cinq parties de la une : petites cartes de la colonne, grandes vignettes, vidéos, MoJo, puis grand lecteur (la dernière vidéo YouTube horizontale). Un article n'est montré qu'une fois ; s'il a une vidéo, il va d'abord sous « Vidéos », ou dans la rangée MoJo si son lien est celui d'un « Short » YouTube, donc d'une vidéo verticale. */
+/* Les parties de la une : petites cartes de la colonne, grandes vignettes, vidéos, MoJo, grand lecteur (la dernière vidéo YouTube horizontale), podcasts, opinions, portraits et meilleur travail. Un article n'est montré qu'une fois ; s'il a une vidéo, il va d'abord sous « Vidéos », ou dans la rangée MoJo si son lien est celui d'un « Short » YouTube, donc d'une vidéo verticale. */
 function lmj_une( $l ) {
 	header( 'Content-Type: text/html; charset=UTF-8' );
 	header( 'Cache-Control: public, max-age=60' );
 	header( 'X-Robots-Tag: noindex' );
-	$tous  = lmj_articles( 40 );
-	$films = $mojo = array();
-	foreach ( LMJ_VIDEOS ? $tous : array() as $p ) {
-		$video = lma_lire( $p )['video'];
-		if ( lmj_verticale( $video ) ) {
-			$mojo[] = $p;
-		} elseif ( $video ) {
-			$films[] = $p;
-		}
+	$tous  = lmj_articles( 80 );
+	$zones = lmj_repartir( $tous );
+	$pris  = array();
+	foreach ( $zones as $z ) {
+		$pris = array_merge( $pris, wp_list_pluck( $z, 'ID' ) );
 	}
-	$grand = null;
-	foreach ( $films as $i => $p ) {
-		if ( lmj_integre( lma_lire( $p )['video'] ) ) {
-			$grand = $p;
-			unset( $films[ $i ] );
-			break;
-		}
-	}
-	$films = array_slice( $films, 0, LMJ_VIGNETTES );
-	$mojo  = array_slice( $mojo, 0, LMJ_MOJO );
-	$pris  = wp_list_pluck( array_merge( $films, $mojo, array_filter( array( $grand ) ) ), 'ID' );
 	$blocs = lmj_choisir( array_filter( $tous, function ( $p ) use ( $pris ) { return ! in_array( $p->ID, $pris, true ); } ) );
 	$h     = '';
 	foreach ( $blocs as $b ) {
@@ -291,7 +288,195 @@ function lmj_une( $l ) {
 	}
 	$reste = array_values( array_filter( $tous, function ( $p ) use ( $pris ) { return ! in_array( $p->ID, $pris, true ); } ) );
 	echo '<!--lmedia-->' . implode( '', array_map( function ( $p ) use ( $l ) { return lmj_carte( $p, $l ); }, array_slice( $reste, 0, LMJ_UNE ) ) );
-	echo ( $tous ? lmj_lien_tous( $l ) : '' ) . '<!--vignettes-->' . $h . '<!--videos-->' . implode( '', array_map( function ( $p ) use ( $l ) { return lmj_vignette_video( $p, $l ); }, $films ) ) . '<!--mojo-->' . implode( '', array_map( function ( $p ) use ( $l ) { return lmj_vignette_video( $p, $l ); }, $mojo ) ) . '<!--lecteur-->' . ( $grand ? lmj_lecteur( $grand, $l ) : '' );
+	echo ( $tous ? lmj_lien_tous( $l ) : '' ) . '<!--vignettes-->' . $h . '<!--videos-->' . implode( '', array_map( function ( $p ) use ( $l ) { return lmj_vignette_video( $p, $l ); }, $zones['films'] ) ) . '<!--mojo-->' . implode( '', array_map( function ( $p ) use ( $l ) { return lmj_vignette_video( $p, $l ); }, $zones['mojo'] ) ) . '<!--lecteur-->' . ( $zones['grand'] ? lmj_lecteur( $zones['grand'][0], $l ) : '' );
+	$rendre = function ( $liste, $f ) use ( $l ) { return implode( '', array_map( function ( $p ) use ( $l, $f ) { return $f( $p, $l ); }, $liste ) ); };
+	echo '<!--podcast-->' . $rendre( array_slice( $zones['podcasts'], 0, 1 ), 'lmj_podcast_grand' ) . '<!--podcasts-->' . $rendre( array_slice( $zones['podcasts'], 1 ), 'lmj_podcast_petit' );
+	echo '<!--opinions-->' . $rendre( $zones['opinions'], 'lmj_opinion' ) . '<!--portraits-->' . $rendre( $zones['portraits'], 'lmj_portrait' ) . '<!--meilleur-->' . $rendre( $zones['meilleur'], 'lmj_meilleur' ) . '<!--verif-->' . $rendre( $zones['verif'], 'lmj_verif' );
+}
+/* Place de chaque article sur la une, du plus récent au plus ancien : une seule place par article. */
+function lmj_repartir( $tous ) {
+	$z     = array_fill_keys( array( 'meilleur', 'podcasts', 'opinions', 'portraits', 'grand', 'films', 'mojo', 'verif' ), array() );
+	$max   = array( 'verif' => 1, 'podcasts' => 4, 'opinions' => 3, 'portraits' => 2, 'grand' => 1, 'films' => LMJ_VIGNETTES, 'mojo' => LMJ_MOJO );
+	$choix = lmj_choisi();
+	if ( $choix ) {
+		$z['meilleur'][] = $choix;
+	}
+	/* La dernière émission du studio prend le grand lecteur ; sans émission, c'est la dernière vidéo des étudiants. */
+	foreach ( $tous as $p ) {
+		if ( ! $z['grand'] && lmj_studio( $p ) && lmj_integre( lma_lire( $p )['video'] ) && ( ! $choix || $choix->ID !== $p->ID ) ) {
+			$z['grand'][] = $p;
+		}
+	}
+	foreach ( $tous as $p ) {
+		if ( $choix && $choix->ID === $p->ID || $z['grand'] && $z['grand'][0]->ID === $p->ID ) {
+			continue;
+		}
+		$video = lma_lire( $p )['video'];
+		$prof  = user_can( $p->post_author, 'edit_others_posts' );
+		if ( lmj_est( $p, 'podcasts' ) ) {
+			$ou = $video ? array( 'podcasts' ) : array();
+		} elseif ( lmj_est( $p, 'vrai-ou-faux' ) ) {
+			$ou = array( 'verif' );
+		} elseif ( $prof && lmj_est( $p, 'opinions' ) ) {
+			$ou = array( 'opinions' );
+		} elseif ( ! $prof && lmj_est( $p, 'portraits' ) && has_post_thumbnail( $p ) ) {
+			$ou = array( 'portraits' );
+		} elseif ( lmj_verticale( $video ) ) {
+			$ou = array( 'mojo' );
+		} else {
+			$ou = $video ? ( lmj_integre( $video ) ? array( 'grand', 'films' ) : array( 'films' ) ) : array();
+		}
+		foreach ( $ou as $o ) {
+			if ( count( $z[ $o ] ) < $max[ $o ] ) {
+				$z[ $o ][] = $p;
+				break;
+			}
+		}
+	}
+	return $z;
+}
+function lmj_studio( $p ) { return 'studio' === get_post_meta( $p->ID, LMJ_SOURCE, true ); }
+/* L'article est-il dans cette rubrique, en arabe ou en français ? */
+function lmj_est( $p, $nom ) {
+	$c = get_term( (int) lma_lire( $p )['rubrique'] );
+	return $c && ! is_wp_error( $c ) && in_array( $c->slug, array( $nom, $nom . '-ar' ), true );
+}
+function lmj_choisi() {
+	$p = get_post( (int) get_option( LMJ_MEILLEUR ) );
+	return get_option( LMJ_MEILLEUR ) && lmj_en_ligne( $p ) ? $p : null;
+}
+function lmj_par( $p, $l ) {
+	$annee = lmj_annee( $p->post_author, $l );
+	return esc_html( lmj_t( 'par', $l ) ) . '<bdi>' . esc_html( lmj_signature( $p ) ) . '</bdi>' . ( $annee ? ( 'fr' === $l ? ', ' : '، ' ) . esc_html( $annee ) : '' );
+}
+function lmj_nom( $p, $l, $style ) {
+	$la = lmj_langue( $p );
+	return '<span lang="' . $la . '" dir="' . ( 'ar' === $la ? 'rtl' : 'ltr' ) . '" style="' . ( 'fr' === $la ? "font-family: 'Source Serif 4', Georgia, serif; line-height: 1.3; " : 'line-height: 1.55; ' ) . $style . '; font-weight: 700; text-align: ' . ( 'fr' === $l ? 'left' : 'right' ) . '; overflow-wrap: anywhere;">' . esc_html( '' === $p->post_title ? lma_t( 'sans_titre', $l ) : $p->post_title ) . '</span>';
+}
+
+/* ---------- Podcasts ---------- */
+function lmj_source( $p ) {
+	$s = get_post_meta( $p->ID, LMJ_SOURCE, true );
+	return in_array( $s, array( 'prof', 'externe' ), true ) ? $s : ( user_can( $p->post_author, 'edit_others_posts' ) ? 'prof' : 'etudiant' );
+}
+/* Lecteur officiel de Spotify, d'Apple Podcasts ou de SoundCloud ; vide pour un autre site. Le son n'est jamais copié ici. */
+function lmj_lecteur_son( $url ) {
+	if ( preg_match( '~^https?://open\.spotify\.com/(?:intl-\w+/)?(episode|show)/(\w+)~i', $url, $m ) ) {
+		$u = "https://open.spotify.com/embed/$m[1]/$m[2]";
+	} elseif ( preg_match( '~^https?://podcasts\.apple\.com/([\w%/.?=&-]+)$~i', $url, $m ) ) {
+		$u = "https://embed.podcasts.apple.com/$m[1]";
+	} elseif ( preg_match( '~^https?://(?:www\.)?soundcloud\.com/[\w-]+/[\w/-]+~i', $url, $m ) ) {
+		$u = 'https://w.soundcloud.com/player/?color=%230B3A8F&url=' . rawurlencode( $m[0] );
+	}
+	return isset( $u ) ? '<iframe src="' . esc_url( $u ) . '" title="Podcast" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="display: block; width: 100%; height: 175px; border: 0; border-radius: 8px;"></iframe>' : '';
+}
+function lmj_etiquette( $p, $l ) {
+	return '<span style="align-self: flex-start; background: #F2A900; color: #141B2D; font-size: ' . ( 'fr' === $l ? '12px' : '13px' ) . '; font-weight: 700; padding: 3px 8px; border-radius: 3px;">' . esc_html( lmj_t( 's_' . lmj_source( $p ), $l ) ) . '</span>';
+}
+/* Le podcast le plus récent, avec son lecteur horizontal. */
+function lmj_podcast_grand( $p, $l ) {
+	$url = lma_lire( $p )['video'];
+	$id  = lmj_integre( $url );
+	$son = $id ? '' : lmj_lecteur_son( $url );
+	return '<div style="flex: 2 1 420px; min-width: 0; box-sizing: border-box; background: #FFFFFF; color: #141B2D; border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 12px;">'
+		. ( $id ? '<div style="aspect-ratio: 16 / 9; width: 100%; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/' . $id . '" title="' . esc_attr( $p->post_title ) . '" style="width: 100%; height: 100%; border: 0;" allow="clipboard-write; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>' : $son )
+		. lmj_etiquette( $p, $l ) . '<a href="' . esc_url( lmj_adresse( $p ) ) . '" style="color: #141B2D;">' . lmj_nom( $p, $l, 'display: block; font-size: 22px' ) . '</a><span style="font-size: 15px; color: #4A5468;">' . lmj_par( $p, $l ) . '</span>'
+		. ( $id || $son ? '' : '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer" style="align-self: flex-start; background: #0B3A8F; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 4px; text-decoration: none;">' . esc_html( lmj_t( 'a_source', $l ) ) . '</a>' ) . '</div>';
+}
+function lmj_podcast_petit( $p, $l ) {
+	return '<a href="' . esc_url( lmj_adresse( $p ) ) . '" style="background: #123F96; border: 1px solid #2E5BB0; border-radius: 6px; padding: 14px 16px; color: #FFFFFF; display: flex; flex-direction: column; gap: 6px; text-decoration: none;">' . lmj_etiquette( $p, $l ) . lmj_nom( $p, $l, 'font-size: 17px' ) . '<span style="font-size: 14px; color: #D6E0F5;">' . lmj_par( $p, $l ) . '</span></a>';
+}
+/* Page « Ajouter un podcast », pour les professeurs : le podcast paraît tout de suite. */
+function lmj_podcast_champs() {
+	return array( 'lien' => lmc_champ( 'lien' ), 'titre' => lmc_champ( 'titre' ), 'auteur' => lmc_champ( 'auteur' ), 'texte' => trim( lmc_champ_long( 'texte' ) ), 'source' => in_array( lmc_champ( 'source' ), array( 'prof', 'studio' ), true ) ? lmc_champ( 'source' ) : 'externe', 'langue' => 'fr' === lmc_champ( 'langue' ) ? 'fr' : 'ar' );
+}
+function lmj_podcast_ajouter() {
+	$v = lmj_podcast_champs();
+	$u = esc_url_raw( $v['lien'], array( 'http', 'https' ) );
+	if ( ! $u || ! preg_match( '~^https?://[\w-]+(\.[\w-]+)+(/|$)~i', $v['lien'] ) ) {
+		return new WP_Error( 'e_podcast' );
+	}
+	if ( 'studio' === $v['source'] && ( ! lmj_integre( $u ) || lmj_verticale( $u ) ) ) {
+		return new WP_Error( 'e_studio' );
+	}
+	if ( ! $v['titre'] || ! $v['auteur'] ) {
+		return new WP_Error( 'e_podcast_n' );
+	}
+	$rub = get_terms( array( 'taxonomy' => 'category', 'slug' => ( 'studio' === $v['source'] ? 'videos' : 'podcasts' ) . ( 'ar' === $v['langue'] ? '-ar' : '' ), 'hide_empty' => false, 'lang' => '' ) );
+	$id  = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_author' => get_current_user_id(), 'post_title' => $v['titre'], 'post_content' => lma_contenu( $v['texte'] ? '<p>' . nl2br( esc_html( $v['texte'] ), false ) . '</p>' : '', array(), $u ) ) ), true );
+	if ( is_wp_error( $id ) ) {
+		return $id;
+	}
+	if ( function_exists( 'pll_set_post_language' ) ) {
+		pll_set_post_language( $id, $v['langue'] );
+	}
+	wp_set_post_categories( $id, $rub ? array( $rub[0]->term_id ) : array() );
+	update_post_meta( $id, LMA_PROF, get_current_user_id() );
+	update_post_meta( $id, LMJ_SOURCE, $v['source'] );
+	update_post_meta( $id, LMJ_SIGNATURE, wp_slash( $v['auteur'] ) );
+	update_post_meta( $id, LMJ_DATE, current_time( 'mysql' ) );
+	return $id;
+}
+function lmj_page_podcast( $l, $t, $lien ) {
+	$v     = lmj_podcast_champs();
+	if ( ! isset( $_POST['langue'] ) ) {
+		$v['langue'] = $l;
+	}
+	$choix = function ( $nom, $options ) use ( $v ) {
+		$h = '';
+		foreach ( $options as $k => $texte ) {
+			$h .= '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="radio" name="' . $nom . '" value="' . $k . '" style="width:auto"' . ( $v[ $nom ] === $k ? ' checked' : '' ) . '> ' . $texte . '</label>';
+		}
+		return $h;
+	};
+	echo '<form class="fiche etroite" method="post" action="' . $lien( 'podcast' ) . '">' . wp_nonce_field( 'lma', '_wpnonce', false, false ) . '<h2>' . $t( 'podcast' ) . '</h2>'
+		. '<fieldset style="border:0;margin:0;padding:0;display:grid;gap:8px"><legend style="font-weight:700;margin-bottom:6px">' . $t( 'p_source' ) . '</legend>' . $choix( 'source', array( 'externe' => $t( 'p_externe' ), 'prof' => $t( 'p_prof' ), 'studio' => $t( 'p_studio' ) ) ) . '</fieldset>'
+		. '<label>' . $t( 'p_lien' ) . '<input name="lien" type="url" dir="ltr" required placeholder="https://" value="' . esc_attr( $v['lien'] ) . '"><small>' . $t( 'p_lien_aide' ) . '</small></label>'
+		. '<label>' . $t( 'p_titre' ) . '<input name="titre" dir="auto" required maxlength="200" value="' . esc_attr( $v['titre'] ) . '"></label>'
+		. '<label>' . $t( 'p_auteur' ) . '<input name="auteur" dir="auto" required maxlength="120" value="' . esc_attr( $v['auteur'] ) . '"><small>' . $t( 'p_auteur_aide' ) . '</small></label>'
+		. '<label>' . $t( 'p_texte' ) . '<textarea name="texte" rows="3" dir="auto" maxlength="600">' . esc_textarea( $v['texte'] ) . '</textarea></label>'
+		. '<fieldset style="border:0;margin:0;padding:0;display:flex;gap:20px"><legend style="font-weight:700;margin-bottom:6px">' . $t( 'p_langue' ) . '</legend>' . $choix( 'langue', array( 'ar' => 'العربية', 'fr' => 'Français' ) ) . '</fieldset>'
+		. '<button class="btn or grand">' . $t( 'p_publier' ) . '</button><small>' . $t( 'p_note' ) . '</small></form>';
+}
+
+/* ---------- Opinions des professeurs, portraits des étudiants, meilleur travail ---------- */
+function lmj_opinion( $p, $l ) {
+	$img = get_the_post_thumbnail_url( $p, 'medium' );
+	return '<a class="lm-home-op" href="' . esc_url( lmj_adresse( $p ) ) . '" style="display: flex; gap: 14px; align-items: center; color: #141B2D; text-decoration: none;">' . ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy" style="flex: 0 0 120px; width: 120px; height: 80px; object-fit: cover; object-position: center 30%; border-radius: 4px; display: block;">' : '' )
+		. '<span style="min-width: 0; display: flex; flex-direction: column; gap: 4px;">' . lmj_nom( $p, $l, 'font-size: 20px' ) . '<span style="font-size: ' . ( 'fr' === $l ? '13px' : '15px' ) . '; color: #4A5468;">' . lmj_par( $p, $l ) . '</span></span></a>';
+}
+function lmj_portrait( $p, $l ) {
+	return '<a href="' . esc_url( lmj_adresse( $p ) ) . '" style="display: flex; flex-direction: column; gap: 8px; min-width: 0; color: #141B2D; text-decoration: none;"><img src="' . esc_url( get_the_post_thumbnail_url( $p, 'large' ) ) . '" alt="" loading="lazy" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: center 30%; border-radius: 4px;">' . lmj_nom( $p, $l, 'font-size: 18px' ) . '<span style="font-size: ' . ( 'fr' === $l ? '13px' : '15px' ) . '; color: #4A5468;">' . lmj_par( $p, $l ) . '</span></a>';
+}
+/* Dernier article de la rubrique « Vrai ou faux ». */
+function lmj_verif( $p, $l ) {
+	return '<a href="' . esc_url( lmj_adresse( $p ) ) . '" style="flex: 2 1 480px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 8px; color: #141B2D; text-decoration: none; border: 1px solid #F0DDA6;">' . lmj_nom( $p, $l, 'font-size: 21px' ) . '<span style="font-size: 15px; color: #4A5468;">' . lmj_par( $p, $l ) . '</span></a>';
+}
+function lmj_meilleur( $p, $l ) {
+	$fr    = 'fr' === $l;
+	$la    = lmj_langue( $p );
+	$v     = lma_lire( $p );
+	$rub   = lmj_rubrique( array( 'rubrique' => lmj_rubrique_dans( $p, $l ) ) );
+	$img   = get_the_post_thumbnail_url( $p, 'large' );
+	$img   = ! $img && lmj_integre( $v['video'] ) ? 'https://i.ytimg.com/vi/' . lmj_integre( $v['video'] ) . '/hqdefault.jpg' : $img;
+	$texte = lmj_extrait( $v['simple'] ? $v['texte'] : preg_replace( '~<!-- wp:embed .*?<!-- /wp:embed -->~s', '', $p->post_content ) );
+	return ( $img ? '<img src="' . esc_url( $img ) . '" alt="" loading="lazy" style="flex: 1 1 260px; min-width: 0; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 30%; border-radius: 4px; display: block;">' : '' )
+		. '<div style="flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px;"><span style="font-size: ' . ( $fr ? '12px; letter-spacing: 0.08em; text-transform: uppercase' : '14px' ) . '; font-weight: 700; color: #0B3A8F;">' . esc_html( lmj_t( 'meilleur', $l ) . ( $rub ? ' · ' . $rub : '' ) ) . '</span>'
+		. '<h2 id="' . ( $fr ? 'enq' : 'enq-ar' ) . '" style="margin: 0;">' . lmj_nom( $p, $l, 'display: block; font-size: 28px' ) . '</h2>'
+		. ( $texte ? '<p lang="' . $la . '" dir="' . ( 'ar' === $la ? 'rtl' : 'ltr' ) . '" style="margin: 0; font-size: 17px; line-height: 1.7; color: #3A4660; text-align: ' . ( $fr ? 'left' : 'right' ) . ';">' . esc_html( $texte ) . '</p>' : '' )
+		. '<span style="font-size: 15px; color: #4A5468;">' . lmj_par( $p, $l ) . '</span><a href="' . esc_url( lmj_adresse( $p ) ) . '" style="align-self: flex-start; background: #0B3A8F; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 4px; text-decoration: none;">' . esc_html( str_replace( array( ' ←', ' →' ), '', lmj_t( 'lire', $l ) ) ) . '</a></div>';
+}
+/* Rachid et le Dr Habibi seulement : une seule place, qui reste jusqu'au choix suivant. */
+function lmj_choisir_meilleur( $p, $oui ) {
+	if ( ! lmj_responsable() || ! lmj_en_ligne( $p ) ) {
+		return new WP_Error( 'e_statut' );
+	}
+	if ( $oui ) {
+		update_option( LMJ_MEILLEUR, $p->ID );
+	} elseif ( (int) get_option( LMJ_MEILLEUR ) === $p->ID ) {
+		delete_option( LMJ_MEILLEUR );
+	}
+	return $oui ? 'ok_meilleur' : 'ok_meilleur_non';
 }
 function lmj_verticale( $video ) { return (bool) preg_match( '~^https?://(?:www\.|m\.)?youtube\.com/shorts/~i', $video ); }
 /* Une vignette par rubrique, en partant de l'article le plus récent qui a une photo ; dessous, l'article suivant de la même rubrique.
@@ -352,7 +537,7 @@ function lmj_lecteur( $p, $l ) {
 	$sens  = 'lang="' . $la . '" dir="' . ( 'ar' === $la ? 'rtl' : 'ltr' ) . '" style="text-align: ' . ( $fr ? 'left' : 'right' ) . '; overflow-wrap: anywhere; ';
 	return '<div style="flex: 999 1 560px; min-width: 0;"><div style="aspect-ratio: 16 / 9; width: 100%; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/' . lmj_integre( $v['video'] ) . '?enablejsapi=1&amp;mute=1&amp;playsinline=1" title="' . esc_attr( $p->post_title ) . '" style="width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div></div>'
 		. '<div style="flex: 1 1 300px; min-width: 0; align-self: flex-start; display: flex; flex-direction: column; gap: 12px; border-top: 3px solid #F2A900; padding-top: 12px; color: #141B2D;">'
-		. '<span style="font-size: ' . ( $fr ? '12px; letter-spacing: 0.06em; text-transform: uppercase' : '14px' ) . '; font-weight: 700; color: #0B3A8F;">' . esc_html( lmj_t( 'derniere', $l ) . ( $rub ? ' · ' . $rub : '' ) ) . '</span>'
+		. '<span style="font-size: ' . ( $fr ? '12px; letter-spacing: 0.06em; text-transform: uppercase' : '14px' ) . '; font-weight: 700; color: #0B3A8F;">' . esc_html( lmj_studio( $p ) ? lmj_t( 's_studio', $l ) : lmj_t( 'derniere', $l ) . ( $rub ? ' · ' . $rub : '' ) ) . '</span>'
 		. '<span ' . $sens . ( 'fr' === $la ? "font-family: 'Source Serif 4', Georgia, serif; line-height: 1.25; " : 'line-height: 1.5; ' ) . 'font-size: 26px; font-weight: 700;">' . esc_html( '' === $p->post_title ? lma_t( 'sans_titre', $l ) : $p->post_title ) . '</span>'
 		. ( $texte ? '<span ' . $sens . 'font-size: 16px; line-height: 1.7; color: #3A4660;">' . esc_html( $texte ) . '</span>' : '' )
 		. '<span style="font-size: ' . ( $fr ? '13px' : '15px' ) . '; color: #4A5468;">' . esc_html( lmj_t( 'par', $l ) ) . '<bdi>' . esc_html( lmj_signature( $p ) ) . '</bdi>' . ( $annee ? ( $fr ? ', ' : '، ' ) . esc_html( $annee ) : '' ) . '</span>'
@@ -381,7 +566,7 @@ function lmj_vignette_video( $p, $l ) {
 	$v     = lmj_verticale( $video );
 	$fr    = 'fr' === $l;
 	$la    = lmj_langue( $p );
-	$rub   = lmj_rubrique( array( 'rubrique' => lmj_rubrique_dans( $p, $l ) ) );
+	$rub   = lmj_studio( $p ) ? lmj_t( 's_studio', $l ) : lmj_rubrique( array( 'rubrique' => lmj_rubrique_dans( $p, $l ) ) );
 	$annee = lmj_annee( $p->post_author, $l );
 	$genre = implode( ' · ', array_filter( array( $rub ? $rub : lmj_t( 'etudiant', $l ), $la !== $l ? lmj_t( 'en_' . $la, $l ) : '' ) ) );
 	return '<a href="' . esc_url( lmj_adresse( $p ) ) . '" style="display: flex; flex-direction: column; gap: 8px; min-width: 0; color: #141B2D; text-decoration: none;"><span style="position: relative; display: block; aspect-ratio: ' . ( $v ? '9 / 16' : '16 / 9' ) . '; background: #0B3A8F; border-radius: 4px; overflow: hidden;">' . lmj_image_video( $p, $video, $v )
@@ -431,6 +616,10 @@ function lmj_encadre( $p, $t, $action, $erreur ) {
 	}
 	if ( ! lmj_peut_publier( $p ) || lmj_a_la_main( $p ) ) {
 		return;
+	}
+	if ( $url && lmj_responsable() ) {
+		$la_une = lmj_choisi() && lmj_choisi()->ID === $p->ID;
+		echo $debut . '<button class="btn' . ( $la_une ? '' : ' or' ) . '" style="width:100%" name="decision" value="' . ( $la_une ? 'meilleur_non' : 'meilleur' ) . '">' . $t( $la_une ? 'm_non' : 'm_oui' ) . '</button><small>' . $t( $la_une ? 'm_note_non' : 'm_note' ) . '</small></form>';
 	}
 	if ( $url ) {
 		echo '<details class="retouche"><summary>' . $t( 'j_retirer' ) . '</summary>' . $debut . '<small>' . $t( 'j_retirer_t' ) . '</small><button class="btn" name="decision" value="retirer">' . $t( 'j_retirer_oui' ) . '</button></form></details>';

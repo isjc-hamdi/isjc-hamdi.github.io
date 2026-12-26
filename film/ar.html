@@ -9,7 +9,7 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
 .h{font-family:'Noto Kufi Arabic',Tahoma,sans-serif}
 .menu1::-webkit-scrollbar{display:none}
 </style>
-<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><style id="lm-justify">p{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}</style></head><body><div style="background:#F2A900;color:#141B2D;text-align:center;font:600 13px Inter,system-ui,sans-serif;padding:6px 12px">نسخة تجريبية — المحتويات المعروضة أمثلة توضيحية</div>
+<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><style id="lm-justify">p{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto}</style><style>/* Exemples masqués jusqu'au premier vrai contenu : effacer « .lm-ex » pour les revoir. */.lm-ex,#lm-podcasts:not(:has(>a:not(.lm-ex))){display:none!important}section:has(>*>#lm-videos){margin-top:40px}#lm-videos>a{max-width:420px}@media(max-width:600px){#lm-videos>a{max-width:none}}</style></head><body><div style="background:#F2A900;color:#141B2D;text-align:center;font:600 13px Inter,system-ui,sans-serif;padding:6px 12px">نسخة تجريبية — المحتويات المعروضة أمثلة توضيحية</div>
 <div dir="rtl" lang="ar" style="font-family: 'Noto Naskh Arabic', 'Traditional Arabic', serif; color: #141B2D; background: #FFFFFF; min-height: 100vh; font-size: 17px;">
 
   <!-- الشريط العلوي -->
@@ -32,7 +32,7 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B3A8F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
       </button>
       <a href="#" aria-label="LMEDIA، الرئيسية" style="display: block;"><img src="logo.png" alt="LMEDIA" style="height: 96px; width: auto; display: block;"></a>
-      <a href="#newsletter-ar" class="h" style="background: #F2A900; color: #141B2D; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 4px; text-decoration: none;">اشترك في النشرة</a>
+      <a href="#newsletter-ar" class="h lm-ex" style="background: #F2A900; color: #141B2D; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 4px; text-decoration: none;">اشترك في النشرة</a>
     </div>
     <nav class="nav h" aria-label="الأبواب" style="border-top: 3px solid #0B3A8F;">
       <div class="menu1" style="max-width: 1600px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: nowrap; justify-content: space-between; white-space: nowrap; overflow-x: auto; scrollbar-width: none; gap: 10px; font-size: 14px;">
@@ -49,7 +49,7 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
         <a href="#">آراء</a>
         <a href="#">حياة المعهد</a>
         <a href="#">التحقيق</a>
-        <a href="#podcasts-ar">بودكاست</a>
+        <a id="lm-menu-podcasts" class="lm-ex" href="#podcasts-ar">بودكاست</a>
         <a href="#videos-ar">فيديو</a>
         <a href="ecrire/" style="color: #0B3A8F;">أنشر مقالا</a>
         <a href="cours/" style="color: #0B3A8F;">فضاء الأستاذ</a>
@@ -80,7 +80,7 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
       <aside id="lm-colonne" aria-label="آخر المنشورات" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column;">
         <h2 class="h" style="margin: 0 0 8px; font-size: 15px; color: #0B3A8F; border-top: 3px solid #F2A900; padding-top: 10px;">آخر المنشورات</h2>
         <a href="editorial-ar.html" style="display: flex; gap: 14px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid #DDE3EE; color: #141B2D; text-decoration: none;"><div style="flex: 0 0 96px; height: 120px; background: #DCE3F0 url(photos/habibi.jpg) center 25%/cover no-repeat; border-radius: 4px;" role="img" aria-label="الدكتور حسن حبيبي"></div><span style="display: flex; flex-direction: column; gap: 4px;"><span class="h" style="font-size: 13px; color: #0B3A8F; font-weight: 700;">افتتاحية</span><span class="h" style="font-size: 19px; font-weight: 700; line-height: 1.5;">لماذا «لميديا» في المعهد العالي للصحافة والاتصال؟</span><span style="font-size: 15px; color: #4A5468;">بقلم الدكتور حسن حبيبي، رئيس التحرير</span></span></a>
-        <div id="lm-publies"></div><script>var lmUne=fetch("articles/?une=ar").then(function(r){return r.ok?r.text():""}).then(function(t){return t.indexOf("<!--lmedia-->")===0?t.split(/<!--(?:vignettes|videos|mojo|lecteur)-->/):[]}).catch(function(){return[]});lmUne.then(function(t){if(t[0])document.getElementById("lm-publies").innerHTML=t[0]})</script>
+        <div id="lm-publies"></div><script>var lmUne=fetch("articles/?une=ar").then(function(r){return r.ok?r.text():""}).then(function(t){return t.indexOf("<!--lmedia-->")===0?t.split(/<!--(?:vignettes|videos|mojo|lecteur|podcasts?|opinions|portraits|meilleur|verif)-->/):[]}).catch(function(){return[]});lmUne.then(function(t){if(t[0])document.getElementById("lm-publies").innerHTML=t[0]})</script>
         <a class="lm-home-st" href="zemmama-ar.html" style="display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #DDE3EE; color: #141B2D; text-decoration: none;"><img src="photos/zemmama-hero.jpg" alt="" loading="lazy" style="flex: 0 0 96px; width: 96px; height: 72px; object-fit: cover; border-radius: 4px; display: block;"><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 13px; color: #0B3A8F; font-weight: 700;">حياة المعهد · فيديو</span><span class="h" style="font-size: 16px; font-weight: 700; line-height: 1.6;">«بين الحياة والفراغ»: متسلقة الجبال هند زمامة تحكي تجربتها لطلبة المعهد</span><span style="font-size: 15px; color: #4A5468;">هيئة تحرير LMEDIA · فيديو: سعيد زرباوي</span></span></a>
         <a class="lm-home-st" href="mohammed-dsm-ar.html" style="display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #DDE3EE; color: #141B2D; text-decoration: none;"><img src="redaction/wp-content/uploads/2026/12/IMG_1795.webp" alt="" loading="lazy" style="flex: 0 0 96px; width: 96px; height: 72px; object-fit: cover; object-position: center; border-radius: 4px; display: block;"><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 13px; color: #0B3A8F; font-weight: 700;">روبورتاج · عمل طلابي</span><span style="font-size: 18px; font-weight: 700; line-height: 1.5;">بين أرفف الذاكرة ولغة الضاد</span><span style="font-size: 13px; color: #4A5468;">محمد أعمر، السنة الأولى</span></span></a>
         <a class="lm-home-st" href="zemmama-portrait-ar.html" style="display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #DDE3EE; color: #141B2D; text-decoration: none;"><img src="photos/zemmama-portrait.jpg" alt="" loading="lazy" style="flex: 0 0 96px; width: 96px; height: 72px; object-fit: cover; object-position: center 30%; border-radius: 4px; display: block;"><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 13px; color: #0B3A8F; font-weight: 700;">بورتريه · عمل طلابي</span><span style="font-size: 18px; font-weight: 700; line-height: 1.5;">هند زمامة.. حين تتحول القمم إلى حكاية إصرار مغربية</span><span style="font-size: 13px; color: #4A5468;">محمد أعمر، السنة الأولى</span></span></a>
@@ -133,7 +133,7 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
 </script>
 
     <!-- صحيح أم خطأ -->
-    <section aria-labelledby="vof-ar" style="margin: 36px 0; background: #FFF6DD; border-radius: 6px; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
+    <section id="lm-verif" class="lm-ex" aria-labelledby="vof-ar" style="margin: 36px 0; background: #FFF6DD; border-radius: 6px; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
       <div style="flex: 1 1 240px; min-width: 0;">
         <h2 id="vof-ar" class="h" style="margin: 0 0 6px; font-size: 28px;">صحيح أم خطأ</h2>
         <p style="margin: 0; font-size: 17px; line-height: 1.7; color: #3A4660;">كل أسبوع، تتحقق خلية تدقيق الأخبار من معلومة منتشرة في المغرب.</p>
@@ -142,23 +142,23 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
         <span class="h" style="flex: none; background: #141B2D; color: #FFFFFF; font-weight: 800; font-size: 15px; padding: 12px 14px; border-radius: 4px;">مضلِّل</span>
         <span style="font-size: 21px; font-weight: 700; line-height: 1.6;">فيديو الفيضان المتداول على أنه «صُوّر هذا الصباح في الدار البيضاء» منتشر في الواقع منذ سنوات</span>
       </a>
-    </section>
+    </section><script>lmUne.then(function(t){var s=document.getElementById("lm-verif");if(t[10]){s.lastElementChild.outerHTML=t[10];s.classList.remove("lm-ex")}})</script>
 
     <!-- الأبواب -->
     <section id="lm-vignettes" aria-label="الأبواب" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; padding-bottom: 40px; border-bottom: 1px solid #DDE3EE;">
-      <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="lm-ex" style="display: flex; flex-direction: column; gap: 12px;">
         <h2 class="h" style="margin: 0; font-size: 16px; color: #0B3A8F; border-top: 3px solid #0B3A8F; padding-top: 10px;">الدار البيضاء</h2>
         <div style="aspect-ratio: 3 / 2; background: #DCE3F0 url(photos/tram.jpg) center/cover no-repeat; border-radius: 4px;" role="img" aria-label="مكان الصورة"></div>
         <a href="#" style="font-size: 22px; font-weight: 700; line-height: 1.55; color: #141B2D;">ترامواي، باصواي، طاكسيات: يوم كامل لعبور المدينة دون سيارة</a>
         <a href="#" style="font-size: 17px; color: #3A4660; line-height: 1.6;">سيدي مومن: المركز الثقافي للحي يعيد فتح ورشاته</a>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="lm-ex" style="display: flex; flex-direction: column; gap: 12px;">
         <h2 class="h" style="margin: 0; font-size: 16px; color: #0B3A8F; border-top: 3px solid #0B3A8F; padding-top: 10px;">مجتمع</h2>
         <div style="aspect-ratio: 3 / 2; background: #DCE3F0 url(photos/soutien.jpg) center/cover no-repeat; border-radius: 4px;" role="img" aria-label="مكان الصورة"></div>
         <a href="#" style="font-size: 22px; font-weight: 700; line-height: 1.55; color: #141B2D;">متطوعو المساء: يقدّمون دروس دعم مجانية لأبناء الحي</a>
         <a href="#" style="font-size: 17px; color: #3A4660; line-height: 1.6;">الصحة النفسية للطلبة: إلى من نتحدث حين لا تسير الأمور على ما يرام؟</a>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="lm-ex" style="display: flex; flex-direction: column; gap: 12px;">
         <h2 class="h" style="margin: 0; font-size: 16px; color: #0B3A8F; border-top: 3px solid #0B3A8F; padding-top: 10px;">ثقافة</h2>
         <div style="aspect-ratio: 3 / 2; background: #DCE3F0 url(photos/festival.jpg) center/cover no-repeat; border-radius: 4px;" role="img" aria-label="مكان الصورة"></div>
         <a href="#" style="font-size: 22px; font-weight: 700; line-height: 1.55; color: #141B2D;">نقد: أول فيلم طويل لخريج من المعهد</a>
@@ -167,12 +167,12 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
     </section><script>function lmRemplir(id,n){var s=document.getElementById(id);s.style.visibility="hidden";lmUne.then(function(t){var d=document.createElement("div"),i=0;d.innerHTML=t[n]||"";while(d.firstElementChild&&s.children[i])s.replaceChild(d.firstElementChild,s.children[i++]);s.style.visibility=""})}lmRemplir("lm-vignettes",1)</script>
 
     <!-- بودكاست -->
-    <section id="podcasts-ar" aria-labelledby="pod-ar" style="margin: 40px 0; background: #0B3A8F; color: #FFFFFF; border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 24px;">
+    <section class="lm-ex" id="podcasts-ar" aria-labelledby="pod-ar" style="margin: 40px 0; background: #0B3A8F; color: #FFFFFF; border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 24px;">
       <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between;">
         <h2 id="pod-ar" class="h" style="margin: 0; font-size: 30px;">بودكاست</h2>
         <span style="font-size: 16px; color: #D6E0F5;">على الموقع وسبوتيفاي وآبل بودكاست ويوتيوب</span>
       </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch;">
+      <div id="lm-podcast" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch;">
         <div style="flex: 2 1 420px; min-width: 0; background: #FFFFFF; color: #141B2D; border-radius: 6px; padding: 22px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
           <div class="h" style="width: 120px; height: 120px; flex: none; background: #F2A900; border-radius: 4px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 800; color: #0B3A8F; text-align: center; line-height: 1.3;"><span style="font-size: 18px;">موجز</span><span style="font-family: Inter, sans-serif; font-size: 22px;">LMEDIA</span></div>
           <div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
@@ -181,30 +181,31 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
             <div style="aspect-ratio: 16 / 9; width: 100%; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/dOt-LYEcWSQ" title="Le Brief LMEDIA" style="width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
           </div>
         </div>
-        <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
-          <a href="#" style="background: #123F96; border: 1px solid #2E5BB0; border-radius: 6px; padding: 14px 16px; color: #FFFFFF;"><strong class="h" style="display: block; font-size: 17px;">الحوار الكبير</strong><span style="font-size: 16px; color: #D6E0F5;">شخصية مغربية، 30 دقيقة · شهري</span></a>
-          <a href="#" style="background: #123F96; border: 1px solid #2E5BB0; border-radius: 6px; padding: 14px 16px; color: #FFFFFF;"><strong class="h" style="display: block; font-size: 17px;">جيل الإعلام</strong><span style="font-size: 16px; color: #D6E0F5;">طلبة ومهنيون يتحدثون عن المهنة · شهري</span></a>
-          <a href="#" style="background: #123F96; border: 1px solid #2E5BB0; border-radius: 6px; padding: 14px 16px; color: #FFFFFF;"><strong class="h" style="display: block; font-size: 17px;">حكايات كازا</strong><span style="font-size: 16px; color: #D6E0F5;">وثائقي صوتي · كل ثلاثة أشهر</span></a>
+        <div id="lm-podcasts" style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+          <a class="lm-ex" href="#" style="background: #123F96; border: 1px solid #2E5BB0; border-radius: 6px; padding: 14px 16px; color: #FFFFFF;"><strong class="h" style="display: block; font-size: 17px;">الحوار الكبير</strong><span style="font-size: 16px; color: #D6E0F5;">شخصية مغربية، 30 دقيقة · شهري</span></a>
+          <a class="lm-ex" href="#" style="background: #123F96; border: 1px solid #2E5BB0; border-radius: 6px; padding: 14px 16px; color: #FFFFFF;"><strong class="h" style="display: block; font-size: 17px;">جيل الإعلام</strong><span style="font-size: 16px; color: #D6E0F5;">طلبة ومهنيون يتحدثون عن المهنة · شهري</span></a>
+          <a class="lm-ex" href="#" style="background: #123F96; border: 1px solid #2E5BB0; border-radius: 6px; padding: 14px 16px; color: #FFFFFF;"><strong class="h" style="display: block; font-size: 17px;">حكايات كازا</strong><span style="font-size: 16px; color: #D6E0F5;">وثائقي صوتي · كل ثلاثة أشهر</span></a>
         </div>
-      </div>
+      </div><script>function lmMeler(id,n,max){lmUne.then(function(t){if(!t[n])return;var c=document.getElementById(id),x;c.insertAdjacentHTML("afterbegin",t[n]);while(c.children.length>max){x=c.querySelectorAll(':scope>a[href="#"]');(x[x.length-1]||c.lastElementChild).remove()}})}lmUne.then(function(t){if(t[5]){var c=document.getElementById("lm-podcast");c.firstElementChild.outerHTML=t[5];c.closest("section").classList.remove("lm-ex");document.getElementById("lm-menu-podcasts").classList.remove("lm-ex")}});lmMeler("lm-podcasts",6,3)</script>
     </section>
 
     <!-- فيديو -->
     <section id="videos-ar" aria-labelledby="vid-ar" style="padding-bottom: 40px; border-bottom: 1px solid #DDE3EE; display: flex; flex-direction: column; gap: 20px;">
       <h2 id="vid-ar" class="h" style="margin: 0; font-size: 30px;">فيديو</h2>
       <div style="display: flex; flex-wrap: wrap; gap: 24px;">
-        <div style="flex: 999 1 560px; min-width: 0;"><div style="aspect-ratio: 16 / 9; width: 100%; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/SNxAkWN1fPk?enablejsapi=1&amp;mute=1&amp;playsinline=1" title="Le 7 minutes" style="width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div>
+        <div id="lm-lecteur" style="display: contents;"><div style="flex: 999 1 560px; min-width: 0;"><div style="aspect-ratio: 16 / 9; width: 100%; border-radius: 4px; overflow: hidden; background: #141B2D;"><iframe src="https://www.youtube-nocookie.com/embed/SNxAkWN1fPk?enablejsapi=1&amp;mute=1&amp;playsinline=1" title="Le 7 minutes" style="width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div>
         <div style="flex: 1 1 300px; min-width: 0; align-self: flex-start; display: flex; flex-direction: column; gap: 12px; border-top: 3px solid #F2A900; padding-top: 12px; color: #141B2D;">
           <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #0B3A8F;">الجريدة المصورة</span>
           <span style="font-family: 'Noto Kufi Arabic', Tahoma, sans-serif; font-size: 23px; font-weight: 700; line-height: 1.6;">نشرة 7 دقائق · الجريدة المصورة لقناة Le7tv</span>
           <span style="font-size: 18px; line-height: 1.6; color: #3A4660;">كل أسبوع، أهم الأخبار في سبع دقائق، من إنجاز قناة Le7tv.</span>
           <a href="https://www.youtube.com/@LE7TV" target="_blank" rel="noopener" style="font-weight: 700; font-size: 15px;">كل فيديوهات قناة Le7tv →</a>
-        </div>
-        <div style="flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
-          <a href="#" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D; font-size: 16px; font-weight: 700; line-height: 1.5;"><div style="aspect-ratio: 16 / 9; background: #DCE3F0 url(photos/microtrottoir.jpg) center/cover no-repeat; border-radius: 4px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box;"><span class="h" style="background: #0B3A8F; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 6px; border-radius: 3px;">صحافة الموبايل</span></div>رأي الشارع: صوتك الانتخابي الأول؟</a>
-          <a href="#" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D; font-size: 16px; font-weight: 700; line-height: 1.5;"><div style="aspect-ratio: 16 / 9; background: #DCE3F0 url(photos/droit-reponse.jpg) center/cover no-repeat; border-radius: 4px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box;"><span class="h" style="background: #0B3A8F; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 6px; border-radius: 3px;">شرح</span></div>افهم في دقيقة: حق الرد</a>
-          <a href="#" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D; font-size: 16px; font-weight: 700; line-height: 1.5;"><div style="aspect-ratio: 16 / 9; background: #DCE3F0 url(photos/derb-ghallef.jpg) center/cover no-repeat; border-radius: 4px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box;"><span class="h" style="background: #0B3A8F; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 6px; border-radius: 3px;">روبورتاج</span></div>90 ثانية في سوق درب غلف</a>
-        </div>
+        </div></div><script>lmUne.then(function(t){if(t[4])document.getElementById("lm-lecteur").innerHTML=t[4]})</script>
+        <div id="lm-videos" style="flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+          <a class="lm-ex" href="#" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D; font-size: 16px; font-weight: 700; line-height: 1.5;"><div style="aspect-ratio: 16 / 9; background: #DCE3F0 url(photos/microtrottoir.jpg) center/cover no-repeat; border-radius: 4px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box;"><span class="h" style="background: #0B3A8F; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 6px; border-radius: 3px;">صحافة الموبايل</span></div>رأي الشارع: صوتك الانتخابي الأول؟</a>
+          <a class="lm-ex" href="#" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D; font-size: 16px; font-weight: 700; line-height: 1.5;"><div style="aspect-ratio: 16 / 9; background: #DCE3F0 url(photos/droit-reponse.jpg) center/cover no-repeat; border-radius: 4px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box;"><span class="h" style="background: #0B3A8F; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 6px; border-radius: 3px;">شرح</span></div>افهم في دقيقة: حق الرد</a>
+          <a class="lm-ex" href="#" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D; font-size: 16px; font-weight: 700; line-height: 1.5;"><div style="aspect-ratio: 16 / 9; background: #DCE3F0 url(photos/derb-ghallef.jpg) center/cover no-repeat; border-radius: 4px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box;"><span class="h" style="background: #0B3A8F; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 3px 6px; border-radius: 3px;">روبورتاج</span></div>90 ثانية في سوق درب غلف</a>
+        </div><script>lmRemplir("lm-videos",2)</script>
+        <div id="lm-mojo" hidden style="flex: 1 1 100%; min-width: 0;"><h3 class="h" style="margin: 8px 0 14px; font-size: 20px; color: #0B3A8F;">صحافة الموبايل (MoJo)</h3><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 44%), 1fr)); gap: 20px;"></div></div><script>lmUne.then(function(t){if(t[3]){var m=document.getElementById("lm-mojo");m.lastElementChild.innerHTML=t[3];m.hidden=false}})</script>
       </div>
     </section>
 
@@ -212,21 +213,21 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
     <section style="display: flex; flex-wrap: wrap; gap: 32px; padding: 40px 0; border-bottom: 1px solid #DDE3EE;">
       <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
         <h2 class="h" style="margin: 0; font-size: 16px; color: #0B3A8F; border-top: 3px solid #F2A900; padding-top: 10px;">آراء</h2>
-        <a class="lm-home-op" href="zemmama-aya-ar.html" style="display: flex; gap: 14px; align-items: center; color: #141B2D; text-decoration: none;"><img src="photos/zemmama-salle.jpg" alt="" loading="lazy" style="flex: 0 0 120px; width: 120px; height: 80px; object-fit: cover; border-radius: 4px; display: block;"><span style="font-size: 20px; font-weight: 700; line-height: 1.55;">وجهة نظر · من صقيع ألاسكا إلى دفء الكتب <span style="display: block; font-size: 15px; font-weight: 400; color: #4A5468; margin-top: 4px;">آية الغازي، السنة الأولى</span></span></a>
-        <a href="#" style="font-size: 20px; font-weight: 700; color: #141B2D; line-height: 1.55;">عمود · ما علّمني تيك توك عن الخبر <span style="display: block; font-size: 15px; font-weight: 400; color: #4A5468; margin-top: 4px;">نورا لحلو، السنة الثانية</span></a>
-        <a href="#" style="font-size: 20px; font-weight: 700; color: #141B2D; line-height: 1.55;">تدوينة · اليوم الذي تحققت فيه من أول إشاعة <span style="display: block; font-size: 15px; font-weight: 400; color: #4A5468; margin-top: 4px;">مهدي التازي، السنة الأولى</span></a>
+        <div id="lm-opinions" style="display: flex; flex-direction: column; gap: 16px;"><a class="lm-home-op" href="zemmama-aya-ar.html" style="display: flex; gap: 14px; align-items: center; color: #141B2D; text-decoration: none;"><img src="photos/zemmama-salle.jpg" alt="" loading="lazy" style="flex: 0 0 120px; width: 120px; height: 80px; object-fit: cover; border-radius: 4px; display: block;"><span style="font-size: 20px; font-weight: 700; line-height: 1.55;">وجهة نظر · من صقيع ألاسكا إلى دفء الكتب <span style="display: block; font-size: 15px; font-weight: 400; color: #4A5468; margin-top: 4px;">آية الغازي، السنة الأولى</span></span></a>
+        <a class="lm-ex" href="#" style="font-size: 20px; font-weight: 700; color: #141B2D; line-height: 1.55;">عمود · ما علّمني تيك توك عن الخبر <span style="display: block; font-size: 15px; font-weight: 400; color: #4A5468; margin-top: 4px;">نورا لحلو، السنة الثانية</span></a>
+        <a class="lm-ex" href="#" style="font-size: 20px; font-weight: 700; color: #141B2D; line-height: 1.55;">تدوينة · اليوم الذي تحققت فيه من أول إشاعة <span style="display: block; font-size: 15px; font-weight: 400; color: #4A5468; margin-top: 4px;">مهدي التازي، السنة الأولى</span></a></div><script>lmMeler("lm-opinions",7,3)</script>
       </div>
       <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
         <h2 class="h" style="margin: 0; font-size: 16px; color: #0B3A8F; border-top: 3px solid #F2A900; padding-top: 10px;">بورتريهات · صُنّاع كازا</h2>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+        <div id="lm-portraits" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
           <a href="zemmama-portrait-ar.html" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D;"><div style="aspect-ratio: 1 / 1; background: #DCE3F0 url(photos/zemmama-portrait.jpg) center 30%/cover no-repeat; border-radius: 4px;" role="img" aria-label="هند زمامة"></div><strong class="h" style="font-size: 17px;">هند زمامة، متسلقة القمم</strong><span style="font-size: 15px; color: #4A5468;">بقلم محمد أعمر، السنة الأولى</span></a>
-          <a href="#" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D;"><div style="aspect-ratio: 1 / 1; background: #DCE3F0 url(photos/footballeuses.jpg) center/cover no-repeat; border-radius: 4px;" role="img" aria-label="مكان البورتريه"></div><strong class="h" style="font-size: 17px;">مدرّبة الحي المحمدي</strong><span style="font-size: 15px; color: #4A5468;">تدرّب فتيات الحي على كرة القدم</span></a>
-        </div>
+          <a class="lm-ex" href="#" style="display: flex; flex-direction: column; gap: 8px; color: #141B2D;"><div style="aspect-ratio: 1 / 1; background: #DCE3F0 url(photos/footballeuses.jpg) center/cover no-repeat; border-radius: 4px;" role="img" aria-label="مكان البورتريه"></div><strong class="h" style="font-size: 17px;">مدرّبة الحي المحمدي</strong><span style="font-size: 15px; color: #4A5468;">تدرّب فتيات الحي على كرة القدم</span></a>
+        </div><script>lmMeler("lm-portraits",8,2)</script>
       </div>
     </section>
 
     <!-- التحقيق -->
-    <section aria-labelledby="enq-ar" style="margin: 40px 0; border: 2px solid #0B3A8F; border-radius: 6px; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
+    <section id="lm-meilleur" class="lm-ex" aria-labelledby="enq-ar" style="margin: 40px 0; border: 2px solid #0B3A8F; border-radius: 6px; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
       <div style="flex: 1 1 260px; min-width: 0; aspect-ratio: 16 / 9; background: #DCE3F0 url(photos/logement.jpg) center/cover no-repeat; border-radius: 4px;" role="img" aria-label="مكان صورة التحقيق"></div>
       <div style="flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
         <span class="h" style="font-size: 13px; font-weight: 700; color: #0B3A8F;">تحقيق الفصل · متعدد الوسائط</span>
@@ -234,10 +235,10 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
         <p style="margin: 0; font-size: 18px; line-height: 1.8; color: #3A4660;">الكراء، السكن المشترك، الغرف عند العائلات: على مدى ثلاثة أشهر، جمع فريق السنة الأخيرة أكثر من 200 شهادة وقارن الإعلانات في خمسة أحياء. نصوص ومعطيات وفيديوهات وبودكاست.</p>
         <a href="#" class="h" style="align-self: flex-start; background: #0B3A8F; color: #FFFFFF; font-weight: 700; font-size: 15px; padding: 12px 18px; border-radius: 4px; text-decoration: none;">اقرأ التحقيق</a>
       </div>
-    </section>
+    </section><script>lmUne.then(function(t){if(t[9]){var c=document.getElementById("lm-meilleur");c.innerHTML=t[9];c.classList.remove("lm-ex")}})</script>
 
     <!-- النشرة -->
-    <section id="newsletter-ar" aria-labelledby="nl-ar" style="margin: 0 0 48px; background: #F2A900; border-radius: 6px; padding: 28px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;">
+    <section class="lm-ex" id="newsletter-ar" aria-labelledby="nl-ar" style="margin: 0 0 48px; background: #F2A900; border-radius: 6px; padding: 28px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;">
       <div style="flex: 1 1 300px; min-width: 0;">
         <h2 id="nl-ar" class="h" style="margin: 0 0 4px; font-size: 24px; color: #141B2D;">نشرة الجمعة</h2>
         <p style="margin: 0; font-size: 17px; color: #141B2D;">أفضل ما نشره LMEDIA، مرة واحدة في الأسبوع.</p>
@@ -277,5 +278,5 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
     </div>
   </footer>
 </div>
-<script>(function(){var f=document.querySelector('iframe[src*="SNxAkWN1fPk"]');if(!f)return;function c(n){try{f.contentWindow.postMessage(JSON.stringify({event:"command",func:n,args:[]}),"*");}catch(e){}}f.addEventListener("mouseenter",function(){c("mute");c("playVideo");});f.addEventListener("mouseleave",function(){c("pauseVideo");});})();</script>
+<script>lmUne.then(function(){var f=document.querySelector("#lm-lecteur iframe");if(!f)return;function c(n){try{f.contentWindow.postMessage(JSON.stringify({event:"command",func:n,args:[]}),"*");}catch(e){}}f.addEventListener("mouseenter",function(){c("mute");c("playVideo");});f.addEventListener("mouseleave",function(){c("pauseVideo");});});</script>
 <script src="/redaction/wp-content/mu-plugins/lmedia-compteurs.js" defer></script></body></html>
