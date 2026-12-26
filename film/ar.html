@@ -15,7 +15,7 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
   <!-- الشريط العلوي -->
   <div class="navy" style="background: #0B3A8F; color: #FFFFFF; font-size: 14px; font-family: 'Noto Kufi Arabic', sans-serif;">
     <div style="max-width: 1600px; margin: 0 auto; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;">
-      <span>الخميس 26 نونبر 2026 · الدار البيضاء</span>
+      <span id="lm-date">الخميس 26 نونبر 2026 · الدار البيضاء</span>
       <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
         <a href="#">الوسيط الرقمي للمعهد العالي للصحافة والتواصل</a>
         <span aria-hidden="true" style="opacity: 0.5;">|</span>
@@ -69,14 +69,15 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
 
     <!-- الواجهة -->
     <section aria-labelledby="une-ar" style="display: flex; flex-wrap: wrap; gap: 32px; padding-bottom: 36px; border-bottom: 1px solid #DDE3EE;">
-      <article style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+      <article id="lm-une" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
         <video controls playsinline preload="metadata" poster="photos/film-lmedia-ar.jpg" style="width: 100%; aspect-ratio: 16 / 9; background: #071B4A; border-radius: 4px; display: block;"><source src="video/film-lmedia-ar.mp4" type="video/mp4"></video>
         <div class="h" style="font-size: 13px; font-weight: 700; color: #0B3A8F;">الواجهة · حياة المعهد · فيديو</div>
         <h1 id="une-ar" class="h" style="margin: 0; font-size: 34px; line-height: 1.5; font-weight: 800;"><a href="film-lmedia-ar.html" style="color: #141B2D;">«لميديا» في فيلم قصير: كيف يكتب طلبة المعهد جريدتهم الرقمية</a></h1>
         <p style="margin: 0; font-size: 19px; line-height: 1.8; color: #3A4660;">فيلم قصير يعود إلى تأسيس المعهد العالي للصحافة والاتصال سنة 1998، ثم يشرح كيف تعمل جريدة «لميديا» التي يكتبها الطلبة ويراجعها أساتذتهم.</p>
         <div style="font-size: 15px; color: #4A5468;">بقلم <strong style="color: #141B2D;">هيئة تحرير LMEDIA</strong> · فيلم من دقيقة و59 ثانية · <a href="film-lmedia-ar.html">اقرؤوا المقال</a></div>
+        <div id="lm-suite"></div>
       </article>
-      <aside aria-label="آخر المنشورات" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column;">
+      <aside id="lm-colonne" aria-label="آخر المنشورات" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column;">
         <h2 class="h" style="margin: 0 0 8px; font-size: 15px; color: #0B3A8F; border-top: 3px solid #F2A900; padding-top: 10px;">آخر المنشورات</h2>
         <a href="editorial-ar.html" style="display: flex; gap: 14px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid #DDE3EE; color: #141B2D; text-decoration: none;"><div style="flex: 0 0 96px; height: 120px; background: #DCE3F0 url(photos/habibi.jpg) center 25%/cover no-repeat; border-radius: 4px;" role="img" aria-label="الدكتور حسن حبيبي"></div><span style="display: flex; flex-direction: column; gap: 4px;"><span class="h" style="font-size: 13px; color: #0B3A8F; font-weight: 700;">افتتاحية</span><span class="h" style="font-size: 19px; font-weight: 700; line-height: 1.5;">لماذا «لميديا» في المعهد العالي للصحافة والاتصال؟</span><span style="font-size: 15px; color: #4A5468;">بقلم الدكتور حسن حبيبي، رئيس التحرير</span></span></a>
         <div id="lm-publies"></div><script>fetch("articles/?cartes=ar").then(function(r){return r.ok?r.text():""}).then(function(t){if(t.indexOf("<!--lmedia-->")===0)document.getElementById("lm-publies").innerHTML=t}).catch(function(){})</script>
@@ -88,6 +89,48 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
       <a class="lm-home-st" href="zemmama-zakaria-ar.html" style="display: flex; gap: 14px; align-items: center; padding: 12px 0 0; color: #141B2D; text-decoration: none;"><img src="photos/zemmama-echange.jpg" alt="" loading="lazy" style="flex: 0 0 96px; width: 96px; height: 72px; object-fit: cover; object-position: center 30%; border-radius: 4px; display: block;"><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 13px; color: #0B3A8F; font-weight: 700;">تقرير · عمل طلابي</span><span style="font-size: 18px; font-weight: 700; line-height: 1.5;">هند زمامة تروي لطلبة المعهد تجربتها في تسلق القمم</span><span style="font-size: 13px; color: #4A5468;">زكرياء السلوسي، السنة الأولى</span></span></a>
       </aside>
     </section>
+<style>#lm-suite{display:none;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 28px;margin-top:10px;border-top:3px solid #F2A900;padding-top:6px}#lm-suite>a{padding:12px 0!important;border-bottom:1px solid #DDE3EE!important}</style>
+<script>
+(function(){
+  var ar=document.documentElement.lang==="ar"||/ar\.html$/.test(location.pathname);
+  // Date du jour, heure de Casablanca
+  try{
+    var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",year:"numeric",month:"numeric",day:"numeric",weekday:"short"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+    var j=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),m=p.month-1,d=document.getElementById("lm-date");
+    var J=ar?["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]:["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+    var M=ar?["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"]:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+    if(d&&j>=0&&M[m])d.textContent=J[j]+" "+(+p.day)+(!ar&&+p.day===1?"er":"")+" "+M[m]+" "+p.year+(ar?" · الدار البيضاء":" · Casablanca");
+  }catch(e){}
+  // Les articles les plus anciens passent sous le film, pour que les deux colonnes aient la même hauteur
+  var une=document.getElementById("lm-une"),bas=document.getElementById("lm-suite"),col=document.getElementById("lm-colonne"),pub=document.getElementById("lm-publies");
+  if(!une||!bas||!col||!pub)return;
+  var suite=[];
+  function haut(e){var l=e.lastElementChild;while(l&&!l.offsetHeight)l=l.previousElementSibling;return l?l.getBoundingClientRect().bottom-e.getBoundingClientRect().top:0}
+  function ranger(){
+    vue.disconnect();
+    suite.forEach(function(c){c.p.appendChild(c.e)});suite=[];
+    bas.style.display="none";
+    if(col.getBoundingClientRect().top<une.getBoundingClientRect().bottom-1){
+      for(var n=0;n<60;n++){
+        var ecart=haut(col)-haut(une);
+        if(ecart<=0)break;
+        var l=col.lastElementChild;
+        if(l===pub)l=pub.lastElementChild;
+        if(!l||l.id==="lm-publies"||col.querySelectorAll("a").length<=3)break;
+        var par=l.parentNode;
+        bas.style.display="grid";bas.insertBefore(l,bas.firstChild);suite.unshift({e:l,p:par});
+        if(haut(une)-haut(col)>ecart){par.appendChild(l);suite.shift();if(!suite.length)bas.style.display="none";break}
+      }
+    }
+    vue.observe(pub,{childList:true});
+  }
+  var vue=new MutationObserver(ranger),t,w=innerWidth;
+  ranger();
+  addEventListener("load",ranger);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ranger);
+  addEventListener("resize",function(){if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(ranger,150)});
+})();
+</script>
 
     <!-- صحيح أم خطأ -->
     <section aria-labelledby="vof-ar" style="margin: 36px 0; background: #FFF6DD; border-radius: 6px; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">

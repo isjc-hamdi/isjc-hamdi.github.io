@@ -14,7 +14,7 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
   <!-- Barre supérieure -->
   <div class="navy" style="background: #0B3A8F; color: #FFFFFF; font-size: 13px;">
     <div style="max-width: 1600px; margin: 0 auto; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between;">
-      <span>Jeudi 26 novembre 2026 · Casablanca</span>
+      <span id="lm-date">Jeudi 26 novembre 2026 · Casablanca</span>
       <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
         <a href="#">Le média numérique de l’ISJC</a>
         <span aria-hidden="true" style="opacity: 0.5;">|</span>
@@ -68,14 +68,15 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
 
     <!-- À la une -->
     <section aria-labelledby="une" style="display: flex; flex-wrap: wrap; gap: 32px; padding-bottom: 36px; border-bottom: 1px solid #DDE3EE;">
-      <article style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+      <article id="lm-une" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
         <video controls playsinline preload="metadata" poster="photos/film-lmedia-fr.jpg" style="width: 100%; aspect-ratio: 16 / 9; background: #071B4A; border-radius: 4px; display: block;"><source src="video/film-lmedia-fr.mp4" type="video/mp4"></video>
         <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #0B3A8F;">À LA UNE · VIE DU CAMPUS · VIDÉO</div>
         <h1 id="une" style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 40px; line-height: 1.12; font-weight: 700;"><a href="film-lmedia.html" style="color: #141B2D;">LMEDIA en un film : comment les étudiants de l’ISJC écrivent leur journal numérique</a></h1>
         <p style="margin: 0; font-size: 17px; line-height: 1.55; color: #3A4660;">Un court film revient sur la fondation de l’Institut en 1998, puis montre comment fonctionne LMEDIA, le journal écrit par les étudiants et relu par leurs professeurs.</p>
         <div style="font-size: 13px; color: #4A5468;">Par <strong style="color: #141B2D;">la rédaction LMEDIA</strong> · Film de 1 min 49 · <a href="film-lmedia.html">Lire l’article</a></div>
+        <div id="lm-suite"></div>
       </article>
-      <aside aria-label="Dernières publications" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column;">
+      <aside id="lm-colonne" aria-label="Dernières publications" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column;">
         <h2 style="margin: 0 0 8px; font-size: 13px; letter-spacing: 0.08em; color: #0B3A8F; border-top: 3px solid #F2A900; padding-top: 10px;">DERNIÈRES PUBLICATIONS</h2>
         <a href="editorial.html" style="display: flex; gap: 14px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid #DDE3EE; color: #141B2D;"><div style="flex: 0 0 96px; height: 120px; background: #DCE3F0 url(photos/habibi.jpg) center 25%/cover no-repeat; border-radius: 4px;" role="img" aria-label="Dr Hassan Habibi"></div><span style="display: flex; flex-direction: column; gap: 4px;"><span style="font-size: 12px; color: #0B3A8F; font-weight: 700; letter-spacing: 0.06em;">ÉDITORIAL</span><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; font-weight: 700; line-height: 1.25;">Pourquoi LMEDIA à l’ISJC ?</span><span style="font-size: 13px; color: #4A5468;">Par le Dr Hassan Habibi, rédacteur en chef</span></span></a>
         <div id="lm-publies"></div><script>fetch("articles/?cartes=fr").then(function(r){return r.ok?r.text():""}).then(function(t){if(t.indexOf("<!--lmedia-->")===0)document.getElementById("lm-publies").innerHTML=t}).catch(function(){})</script>
@@ -89,6 +90,48 @@ a{color:#0B3A8F;text-decoration:none}a:hover{color:#072A6B;text-decoration:under
         <a href="#" style="display: block; padding: 14px 0; color: #141B2D;"><span style="display: block; font-size: 12px; color: #0B3A8F; font-weight: 700; margin-bottom: 4px;">SPORT</span><span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 19px; font-weight: 600; line-height: 1.3;">Mondial 2030 : à Benslimane, les riverains du futur Grand Stade entre espoirs et inquiétudes</span></a>
       </aside>
     </section>
+<style>#lm-suite{display:none;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 28px;margin-top:10px;border-top:3px solid #F2A900;padding-top:6px}#lm-suite>a{padding:12px 0!important;border-bottom:1px solid #DDE3EE!important}</style>
+<script>
+(function(){
+  var ar=document.documentElement.lang==="ar"||/ar\.html$/.test(location.pathname);
+  // Date du jour, heure de Casablanca
+  try{
+    var p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",year:"numeric",month:"numeric",day:"numeric",weekday:"short"}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+    var j=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),m=p.month-1,d=document.getElementById("lm-date");
+    var J=ar?["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]:["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+    var M=ar?["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"]:["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+    if(d&&j>=0&&M[m])d.textContent=J[j]+" "+(+p.day)+(!ar&&+p.day===1?"er":"")+" "+M[m]+" "+p.year+(ar?" · الدار البيضاء":" · Casablanca");
+  }catch(e){}
+  // Les articles les plus anciens passent sous le film, pour que les deux colonnes aient la même hauteur
+  var une=document.getElementById("lm-une"),bas=document.getElementById("lm-suite"),col=document.getElementById("lm-colonne"),pub=document.getElementById("lm-publies");
+  if(!une||!bas||!col||!pub)return;
+  var suite=[];
+  function haut(e){var l=e.lastElementChild;while(l&&!l.offsetHeight)l=l.previousElementSibling;return l?l.getBoundingClientRect().bottom-e.getBoundingClientRect().top:0}
+  function ranger(){
+    vue.disconnect();
+    suite.forEach(function(c){c.p.appendChild(c.e)});suite=[];
+    bas.style.display="none";
+    if(col.getBoundingClientRect().top<une.getBoundingClientRect().bottom-1){
+      for(var n=0;n<60;n++){
+        var ecart=haut(col)-haut(une);
+        if(ecart<=0)break;
+        var l=col.lastElementChild;
+        if(l===pub)l=pub.lastElementChild;
+        if(!l||l.id==="lm-publies"||col.querySelectorAll("a").length<=3)break;
+        var par=l.parentNode;
+        bas.style.display="grid";bas.insertBefore(l,bas.firstChild);suite.unshift({e:l,p:par});
+        if(haut(une)-haut(col)>ecart){par.appendChild(l);suite.shift();if(!suite.length)bas.style.display="none";break}
+      }
+    }
+    vue.observe(pub,{childList:true});
+  }
+  var vue=new MutationObserver(ranger),t,w=innerWidth;
+  ranger();
+  addEventListener("load",ranger);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ranger);
+  addEventListener("resize",function(){if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(ranger,150)});
+})();
+</script>
 
     <!-- Vrai ou Faux -->
     <section aria-labelledby="vof" style="margin: 36px 0; background: #FFF6DD; border-radius: 6px; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
